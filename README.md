@@ -17,19 +17,21 @@ Claude Code, Pi, OpenCode, or Gemini; alternatively use
 git clone https://github.com/tadija/boy-scout-agent.git
 cd boy-scout-agent
 swift build -c release
+
 mkdir -p "$HOME/.local/bin"
 cp .build/release/bsa "$HOME/.local/bin/"
 export PATH="$HOME/.local/bin:$PATH"
+
 bsa --version
 ```
 
-Or run the same steps as a one-liner:
+Or clone, build, and install as a one-liner:
 
 ```sh
 git clone https://github.com/tadija/boy-scout-agent.git && cd boy-scout-agent && swift build -c release && mkdir -p ~/.local/bin && cp .build/release/bsa ~/.local/bin/
 ```
 
-Requires Swift and Git; ensure `~/.local/bin` is on your `PATH`.
+The one-liner does not update `PATH`; ensure `~/.local/bin` is on it.
 
 The installed executable needs no source checkout or resource bundle.
 
@@ -132,8 +134,10 @@ Build and verify:
 swift build --product bsa
 swift test --parallel --num-workers 4
 swift build -c release
+
 mkdir -p /tmp/bsa-bin
 cp .build/release/bsa /tmp/bsa-bin/
+
 sh Tests/Integration/cli-smoke.sh /tmp/bsa-bin/bsa
 sh Tests/Integration/source-update-smoke.sh
 ```
