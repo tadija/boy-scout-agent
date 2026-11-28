@@ -10,7 +10,9 @@ extension AgentDefinition {
     static let boyScout = AgentDefinition(
         name: EmbeddedProduct.metadata.name, executableName: EmbeddedProduct.metadata.executableName,
         mission: EmbeddedMission.prompt,
-        commitIdentity: EmbeddedProduct.metadata.commitIdentity)
+        commitIdentity: EmbeddedProduct.metadata.commitIdentity,
+        defaultMode: EmbeddedProduct.metadata.mode.flatMap(DeliveryMode.init(rawValue:)) ?? .local,
+        defaultBranch: EmbeddedProduct.metadata.branch)
 }
 
 let product = EmbeddedProduct.metadata

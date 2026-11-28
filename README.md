@@ -11,7 +11,7 @@ documentation, and polish. No useful candidate is a valid outcome.
 
 Requires Swift, Git, and macOS or Linux. Install and authenticate Codex,
 Claude Code, Pi, OpenCode, or Gemini; alternatively use
-[Ollama](https://github.com/tadija/swift-agent/blob/0.2.0/Docs/Configuration.md#ollama).
+[Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama).
 
 ```sh
 git clone https://github.com/tadija/boy-scout-agent.git
@@ -35,7 +35,7 @@ The installed executable needs no source checkout or resource bundle.
 
 Run `bsa update` from any directory to build GitHub `main`. Updates need Swift,
 network access, and a writable installation directory. See
-[source updates](https://github.com/tadija/swift-agent/blob/0.2.0/Docs/SourceUpdates.md)
+[source updates](https://github.com/tadija/swift-agent/blob/main/Docs/SourceUpdates.md)
 for supported locations and guarantees.
 
 ## Get started
@@ -48,8 +48,8 @@ cd ~/Projects/my-app
 bsa run
 bsa status
 
-git diff HEAD...bsa/my-app
-git merge bsa/my-app
+git diff HEAD...bsa
+git merge bsa
 ```
 
 Swift packages need no configuration: BSA uses `swift test`. For other projects,
@@ -62,9 +62,10 @@ put your checks in `bsa.json`, for example:
 ```
 
 BSA uses isolated worktrees to preserve your local edits and commits accepted
-changes to `bsa/<project>`. Review the printed branch, then merge and push when
-ready. Agent tools and checks use your account's privileges; use trusted projects
-and commands.
+changes to the `bsa` branch by default; later runs continue it. Use `--branch NAME`
+or save `"branch": "improvements"` in `bsa.json` to choose another branch.
+Review the result before merging or pushing.
+Agent tools and checks use your account's privileges; use trusted projects and commands.
 
 ## Everyday examples
 
@@ -88,11 +89,11 @@ bsa run --prompt ./missions/improve-docs.md
 ```
 
 Schedules use local time and require activation with launchd (macOS) or systemd
-(Linux); see [schedule setup](https://github.com/tadija/swift-agent/blob/0.2.0/Docs/Operations.md#recurring-schedules).
+(Linux); see [schedule setup](https://github.com/tadija/swift-agent/blob/main/Docs/Operations.md#recurring-schedules).
 Set `"maxIterations": 100` in `bsa.json` for repeated improvements within the window;
 the default is one iteration. The four-hour limit may end early if no useful work remains.
 
-Run again to continue the same branch. Each iteration starts a fresh agent;
+Each iteration starts a fresh agent;
 repeated empty attempts or failures stop a session early. Use `bsa config` for
 settings, `bsa config --prompt` for the composed prompt, and `bsa --help` for commands.
 
@@ -101,10 +102,14 @@ BSA uses `bsa.json`, `~/.config/bsa/config.json`, and `~/.local/share/bsa`
 `Boy Scout Agent <boy-scout-agent@localhost>`; use `--identity git` for yours.
 See SwiftAgent for further details:
 
-- [Configuration](https://github.com/tadija/swift-agent/blob/0.2.0/Docs/Configuration.md): checks, harnesses, permissions, limits, and prompt overrides.
-- [Operations](https://github.com/tadija/swift-agent/blob/0.2.0/Docs/Operations.md): schedules, recovery, history, and branch adoption.
+- [Configuration](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md): checks, harnesses, permissions, limits, and prompt overrides.
+- [Operations](https://github.com/tadija/swift-agent/blob/main/Docs/Operations.md): schedules, recovery, history, and branch adoption.
 
-Use `bsa` in place of `swift-agent` in upstream commands and paths.
+Use `bsa` in place of `swift-agent` in runtime commands and paths.
+BSA defaults to `commit` delivery on the `bsa` branch.
+Use `--mode local`, `--mode push`, or `--mode pr` to select other delivery;
+push and PR creation require explicit selection.
+Builds automatically embed the BSA checkout commit as their build identifier.
 
 ## A specialized SwiftAgent application
 
@@ -113,8 +118,10 @@ and source updates. BSA supplies the [mission](Sources/bsa/prompt.md),
 [product declaration](Sources/bsa/agent.json) (metadata, commit identity, and update
 source), and [entry point](Sources/bsa/main.swift).
 
-To create your own agent, change the declaration, mission and package/executable name.
-See the upstream [product guide](https://github.com/tadija/swift-agent/blob/0.2.0/Docs/BuildTooling.md)
+To create your own agent, use `swift-agent init my-agent`, then edit its mission.
+`bsa init` creates runtime configuration; project scaffolding
+is available only through the generic SwiftAgent executable.
+See the upstream [product guide](https://github.com/tadija/swift-agent/blob/main/Docs/BuildTooling.md)
 and [BSA specification](SPEC.md).
 
 ## Development

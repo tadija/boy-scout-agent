@@ -26,17 +26,6 @@ jobs:
       - run: swift --version
       - run: swift test --parallel --num-workers 4
       - run: sh Tests/Integration/source-update-smoke.sh
-      - name: Declare artifact build identity
-        run: |
-          swift -e '
-          import Foundation
-          let input = URL(fileURLWithPath: "Sources/bsa/agent.json")
-          var product = try JSONSerialization.jsonObject(with: Data(contentsOf: input)) as! [String: Any]
-          product["build"] = String(ProcessInfo.processInfo.environment["GITHUB_SHA"]!.prefix(7))
-          var data = try JSONSerialization.data(withJSONObject: product, options: [.prettyPrinted, .sortedKeys])
-          data.append(0x0A)
-          try data.write(to: input, options: .atomic)
-          '
       - name: Build and install CLI
         run: |
           swift build -c release

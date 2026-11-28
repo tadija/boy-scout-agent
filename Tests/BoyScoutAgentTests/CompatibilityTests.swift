@@ -6,13 +6,14 @@ final class CompatibilityTests: RepositoryTestCase {
     func testBSAConfigurationAndCommitIdentity() throws {
         let repo = try Repository(at: checkout)
         let config = try Configuration.load(repository: repo, agent: .boyScout)
+        XCTAssertEqual(config.mode, .commit)
         XCTAssertEqual(config.commitIdentity, "Boy Scout Agent <boy-scout-agent@localhost>")
         let first = try run { cwd in
             try self.write("value.txt", "after\n", at: cwd)
             return self.success()
         }
         XCTAssertEqual(first.outcome, "committed", first.detail ?? "")
-        XCTAssertEqual(first.branch, "bsa/project")
+        XCTAssertEqual(first.branch, "bsa")
         XCTAssertEqual(try git(["show", "-s", "--format=%an <%ae>|%s", first.branch]),
                        "Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the value fixture")
     }
