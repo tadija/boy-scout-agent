@@ -12,7 +12,9 @@ extension AgentDefinition {
         mission: EmbeddedMission.prompt,
         commitIdentity: EmbeddedProduct.metadata.commitIdentity,
         defaultMode: EmbeddedProduct.metadata.mode.flatMap(DeliveryMode.init(rawValue:)) ?? .local,
-        defaultBranch: EmbeddedProduct.metadata.branch)
+        defaultBranch: EmbeddedProduct.metadata.branch,
+        defaultGitAction: EmbeddedProduct.metadata.gitAction.flatMap(GitAction.init(rawValue:)) ?? .commit,
+        defaultLayout: .standard)
 }
 
 let product = EmbeddedProduct.metadata

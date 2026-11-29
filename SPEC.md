@@ -16,13 +16,14 @@ guidance, and runtime history. BSA does not repeat those instructions in its mis
 Runtime prompt overrides replace the mission through the shared CLI/configuration.
 The default Markdown is embedded byte-for-byte into the executable.
 
-## Identity and compatibility
+## Identity and configuration
 
 [agent.json](Sources/bsa/agent.json) supplies the product name, executable name,
-version, historical commit identity and update source. The entry point assembles
+version, commit identity and update source. The entry point assembles
 the generated metadata and mission. SwiftAgent derives namespaces
-and branch behavior. BSA selects commit delivery on the `bsa` branch unless
-`branch` configuration or `--branch NAME` selects another destination. CLI selection
+and branch behavior. BSA uses the standard workspace layout and selects `git` delivery
+with Git action `commit` on the `bsa` branch unless `branch` configuration or
+`--branch NAME` selects another destination. CLI selection
 overrides configuration.
 
 | Product setting | Value |
@@ -36,8 +37,7 @@ overrides configuration.
 | macOS schedule label | `local.bsa.ID` |
 | Linux schedule units | `bsa-ID.service` / `bsa-ID.timer` |
 
-XDG paths default to `~/.config` and `~/.local/share`. Existing configuration,
-history, schedules, commands, and flags retain their namespaces. Branch selection
+XDG paths default to `~/.config` and `~/.local/share`. Branch selection
 and ownership follow SwiftAgent’s delivery rules.
 Inherited session defaults are one maximum iteration, stopping after two consecutive
 empty attempts or three failures. These remain configurable upstream behavior.
@@ -54,7 +54,6 @@ source, and independent install/distribution support. SwiftAgent owns the build
 plugin, generated APIs and complete source update mechanism. Installed
 binaries remain self-contained on macOS and Linux. `bsa update` retains atomic
 replacement from BSA's GitHub `main`; see [installation](README.md#install).
-The shared runtime `init` remains available for configuration compatibility; developer
-project scaffolding is not enabled. Automatic upstream build stamps replace downstream
-CI metadata mutation. Product assembly and compatibility are tested here; engine regressions belong
+The shared runtime `init` creates configuration; developer project scaffolding
+is not enabled. Automatic upstream build stamps replace downstream CI metadata mutation. Product assembly and configuration are tested here; engine regressions belong
 upstream. See [development](README.md#development) for coverage ownership.

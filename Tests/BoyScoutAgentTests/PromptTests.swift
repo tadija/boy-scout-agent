@@ -21,6 +21,9 @@ final class AgentDefinitionTests: XCTestCase {
         XCTAssertEqual(product.version, json["version"] as? String)
         XCTAssertFalse(try XCTUnwrap(product.build).isEmpty)
         XCTAssertEqual(product.commitIdentity, json["commitIdentity"] as? String)
+        XCTAssertEqual(product.mode, "git")
+        XCTAssertEqual(product.gitAction, "commit")
+        XCTAssertNil(product.layout)
         XCTAssertEqual(AgentDefinition.boyScout.commitIdentity, product.commitIdentity)
         XCTAssertEqual(product.displayVersion, "Boy Scout Agent " + product.version
             + (product.build.map { " (\($0))" } ?? ""))
@@ -33,8 +36,10 @@ final class AgentDefinitionTests: XCTestCase {
         XCTAssertEqual(agent.name, "Boy Scout Agent")
         XCTAssertEqual(agent.commitIdentity, "Boy Scout Agent <boy-scout-agent@localhost>")
         XCTAssertEqual(agent.executableName, "bsa")
-        XCTAssertEqual(agent.defaultMode, .commit)
+        XCTAssertEqual(agent.defaultMode, .git)
         XCTAssertEqual(agent.defaultBranch, "bsa")
+        XCTAssertEqual(agent.defaultGitAction, .commit)
+        XCTAssertEqual(agent.defaultLayout, .standard)
         XCTAssertEqual(agent.stateNamespace, "bsa")
         XCTAssertEqual(Configuration(agent: .boyScout).commitIdentity, agent.commitIdentity)
     }

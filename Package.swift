@@ -6,7 +6,7 @@ let package = Package(
     platforms: [.macOS(.v13)],
     products: [.executable(name: "bsa", targets: ["bsa"])],
     dependencies: [
-        .package(url: "https://github.com/tadija/swift-agent.git", .upToNextMinor(from: "0.2.1"))
+        .package(url: "https://github.com/tadija/swift-agent.git", .upToNextMinor(from: "0.2.2"))
     ],
     targets: [
         .executableTarget(name: "bsa", dependencies: [

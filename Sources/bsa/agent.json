@@ -1,8 +1,9 @@
 {
   "name": "Boy Scout Agent",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "executableName": "bsa",
-  "mode": "commit",
+  "mode": "git",
+  "gitAction": "commit",
   "branch": "bsa",
   "commitIdentity": "Boy Scout Agent <boy-scout-agent@localhost>",
   "update": {

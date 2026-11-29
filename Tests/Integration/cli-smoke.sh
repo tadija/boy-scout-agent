@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-# Installed BSA product assembly. Generic CLI compatibility belongs to SwiftAgent.
+# Installed BSA product assembly. Generic CLI behavior belongs to SwiftAgent.
 bsa=${1:?usage: cli-smoke.sh /absolute/path/to/bsa}
 source_directory=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 version=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$source_directory/Sources/bsa/agent.json")
@@ -30,7 +30,10 @@ if "$bsa" init unwanted-agent > "$fixture/scaffold" 2>&1; then exit 1; fi
 "$bsa" init > "$fixture/init"
 [ -f bsa.json ]
 grep -q 'Boy Scout Agent <boy-scout-agent@localhost>' bsa.json
-# Verify discovery of the historical product configuration namespace.
+grep -q '"mode" : "git"' bsa.json
+grep -q '"gitAction" : "commit"' bsa.json
+grep -q '"layout" : "standard"' bsa.json
+# Verify discovery of the product configuration namespace.
 printf '%s\n' '{"instructions":"BSA_GLOBAL_GUIDANCE"}' > "$XDG_CONFIG_HOME/bsa/config.json"
 printf '%s\n' '{"branch":"configured-improvements","harness":"custom","customCommand":["product-harness","{prompt}"],"verification":["test -s value.txt"]}' > bsa.json
 git init -q -b main
@@ -43,7 +46,9 @@ git commit -qm Initial
 grep -q '^# Boy Scout Agent' "$fixture/preview"
 grep -q 'Leave the codebase a little better' "$fixture/preview"
 grep -q BSA_GLOBAL_GUIDANCE "$fixture/preview"
-"$bsa" run --branch selected-improvements > "$fixture/run"
+"$bsa" doctor > "$fixture/doctor"
+grep -q 'mission OK' "$fixture/doctor"
+"$bsa" run --mode git --git-action commit --branch selected-improvements > "$fixture/run"
 grep -q 'committed on selected-improvements' "$fixture/run"
 grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"
 grep -q 'Leave the codebase a little better' "$BSA_TEST_PROMPT"
@@ -52,9 +57,13 @@ grep -q 'Leave the codebase a little better' "$BSA_TEST_PROMPT"
 # CLI branch selection overrides the configured destination.
 if git show-ref --verify --quiet refs/heads/configured-improvements; then exit 1; fi
 
+"$bsa" status > "$fixture/status"
+grep -q 'Mode: git. Layout: standard. Git action: commit' "$fixture/status"
+grep -q 'Completed 1 iteration(s): 1 change(s), 0 failure(s).' "$fixture/run"
+
 # Runtime mission replacement still works in the standalone product.
 printf 'BSA_RUNTIME_MISSION\n' > "$fixture/override.md"
-"$bsa" run --prompt "$fixture/override.md" > "$fixture/override-run"
+"$bsa" run --mode git --git-action commit --prompt "$fixture/override.md" > "$fixture/override-run"
 grep -q BSA_RUNTIME_MISSION "$BSA_TEST_PROMPT"
 grep -q 'committed on configured-improvements' "$fixture/override-run"
 if grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"; then exit 1; fi
@@ -67,20 +76,9 @@ grep -q 'committed on bsa (' "$fixture/default-run"
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ]
 printf 'BSA product CLI smoke test passed\n'
 
-# Existing installations may have history without terminal metadata.
-# Exercise that format through the installed product, alongside current history.
-swift - "$XDG_DATA_HOME/bsa" <<'SWIFT'
-import Foundation
-let root = URL(fileURLWithPath: CommandLine.arguments[1])
-for case let record as URL in FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil)! {
-    guard record.pathExtension == "json",
-          var object = try JSONSerialization.jsonObject(with: Data(contentsOf: record)) as? [String: Any],
-          object.removeValue(forKey: "terminal") != nil else { continue }
-    for key in ["mode", "checkout", "pullRequest"] { object.removeValue(forKey: key) }
-    try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys]).write(to: record)
-}
-SWIFT
-"$bsa" status > "$fixture/legacy-status"
-"$bsa" history > "$fixture/legacy-history"
-"$bsa" run > "$fixture/legacy-run"
-printf 'BSA history upgrade smoke test passed\n'
+# Current history remains readable and repeated runs can finish without changes.
+"$bsa" history > "$fixture/history"
+"$bsa" run > "$fixture/repeat-run"
+grep -q no_candidate "$fixture/repeat-run"
+[ "$(git show bsa:value.txt)" = after ]
+printf 'BSA history and repeated-run smoke test passed\n'
