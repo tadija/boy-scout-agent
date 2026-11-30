@@ -63,6 +63,9 @@ bsa run --instructions "Improve CSV importer errors; preserve public APIs."
 # Try up to five improvements
 bsa run --count 5 --harness claude
 
+# Rotate harnesses sequentially across up to six attempts
+bsa run --count 6 --harnesses codex,claude
+
 # Commit to a specific branch using your Git identity
 bsa run --branch improvements/docs --identity git
 
@@ -87,6 +90,12 @@ BSA defaults to `mode: git`, `gitAction: commit`, and the standard workspace lay
 Use `--mode local` for verified edits without commits, or `--git-action push`
 and `--git-action pr` to publish explicitly. Use `--identity git` for your Git identity.
 
+BSA stays continuous by default, stopping at configured limits or repeated empty/failed
+attempts. Finite assignments can opt in with `--completion-criteria TEXT`.
+Configure rotation with `"harnesses": ["codex", "claude"]`; existing `harness`
+settings still work, and `--harness NAME` clears a configured rotation.
+See the [specification](SPEC.md) for rotation and completion details.
+
 Use `bsa config` to inspect settings, `bsa config --prompt` to preview the prompt,
 and `bsa --help` for commands. Configuration lives in `bsa.json` and
 `~/.config/bsa/config.json`; state lives in `~/.local/share/bsa`, with XDG overrides.
@@ -101,7 +110,7 @@ guides for further details, including recurring schedules. Use `bsa` in place of
 [SwiftAgent](https://github.com/tadija/swift-agent) supplies the engine, CLI, build
 tooling, and updater. BSA supplies its [mission](Sources/bsa/prompt.md),
 [product declaration](Sources/bsa/agent.json), and [entry point](Sources/bsa/main.swift).
-See the [specification](SPEC.md) for product details.
+See the [specification](SPEC.md) for product details and coverage ownership.
 
 ```sh
 swift build --product bsa
@@ -112,7 +121,6 @@ mkdir -p /tmp/bsa-bin
 cp .build/release/bsa /tmp/bsa-bin/
 
 sh Tests/Integration/cli-smoke.sh /tmp/bsa-bin/bsa
-sh Tests/Integration/source-update-smoke.sh
 ```
 
 ---

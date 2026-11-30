@@ -82,3 +82,40 @@ printf 'BSA product CLI smoke test passed\n'
 grep -q no_candidate "$fixture/repeat-run"
 [ "$(git show bsa:value.txt)" = after ]
 printf 'BSA history and repeated-run smoke test passed\n'
+
+# Rotation is upstream-owned; verify BSA's mission and branch through the real CLI.
+cat > "$fixture/bin/claude" <<'HARNESS'
+#!/bin/sh
+if [ "$1" = --help ]; then printf '%s\n' '--print --permission-mode'; exit; fi
+printf 'rotated\n' > rotation.txt
+printf 'Record the rotated improvement\nSWIFT_AGENT_MISSION_COMPLETE\n'
+HARNESS
+chmod +x "$fixture/bin/claude"
+"$bsa" run --harnesses custom,claude --count 2 > "$fixture/rotation"
+grep -q '2 iteration(s): 1 change(s), 0 failure(s)' "$fixture/rotation"
+[ "$(git show bsa:rotation.txt)" = rotated ]
+# The default continuous mission ignores even a correctly placed completion marker.
+if grep -q 'Mission completed' "$fixture/rotation"; then exit 1; fi
+grep -q 'Continuous mission: keep improving' "$BSA_TEST_PROMPT"
+"$bsa" history > "$fixture/rotation-history"
+grep -q '\[claude\]' "$fixture/rotation-history"
+
+# Old single-harness selection overrides a configured rotation.
+printf '%s\n' '{"harnesses":["unavailable"],"customCommand":["product-harness","{prompt}"],"verification":["test -s value.txt"]}' > bsa.json
+"$bsa" run --harness custom > "$fixture/single"
+grep -q 'Harnesses: custom.' "$fixture/single"
+
+# Explicit finite criteria opt in to verified completion, including unchanged work.
+"$bsa" run --harness claude --count 5 --completion-criteria 'rotation.txt contains rotated' > "$fixture/completion"
+grep -q 'Mission completed' "$fixture/completion"
+grep -q '1 iteration(s): 0 change(s), 0 failure(s)' "$fixture/completion"
+printf 'BSA rotation, single-harness compatibility, and completion smoke test passed\n'
+
+"$bsa" run --harness claude --count 5 > "$fixture/saturation"
+grep -q '2 consecutive attempts without a candidate' "$fixture/saturation"
+if grep -q 'Mission completed' "$fixture/saturation"; then exit 1; fi
+before=$(git rev-parse HEAD)
+"$bsa" run --mode local --harness custom > "$fixture/local"
+[ "$(cat value.txt)" = after ]
+[ "$(git rev-parse HEAD)" = "$before" ]
+printf 'BSA continuous saturation and local delivery smoke test passed\n'

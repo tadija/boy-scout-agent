@@ -14,6 +14,7 @@ low risk changes, preserve public APIs and behavior, and explore neglected areas
 SwiftAgent composes this mission with its mandatory execution contract, project
 guidance, and runtime history. BSA does not repeat those instructions in its mission.
 Runtime prompt overrides replace the mission through the shared CLI/configuration.
+The embedded mission is continuous and has no completion criteria by default.
 The default Markdown is embedded byte-for-byte into the executable.
 
 ## Identity and configuration
@@ -55,5 +56,7 @@ plugin, generated APIs and complete source update mechanism. Installed
 binaries remain self-contained on macOS and Linux. `bsa update` retains atomic
 replacement from BSA's GitHub `main`; see [installation](README.md#install).
 The shared runtime `init` creates configuration; developer project scaffolding
-is not enabled. Automatic upstream build stamps replace downstream CI metadata mutation. Product assembly and configuration are tested here; engine regressions belong
+is not enabled. Automatic upstream build stamps replace downstream CI metadata
+mutation. Product assembly, configuration, and representative installed workflows
+are tested here; scheduler, updater, and execution edge-case regressions belong
 upstream. See [development](README.md#development) for coverage ownership.
