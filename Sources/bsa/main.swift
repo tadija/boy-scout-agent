@@ -22,7 +22,19 @@ do {
     let update = try product.update.map {
         try SourceUpdateConfiguration(repository: $0.repository, reference: $0.reference)
     }
-    exit(AgentCLI.run(agent: .boyScout, version: product.displayVersion, sourceUpdate: update))
+    exit(AgentCLI.run(agent: .boyScout, version: product.displayVersion, sourceUpdate: update,
+        help: CLIHelp(
+            summary: "small, verified codebase improvements.",
+            examples: [
+                "bsa run",
+                "bsa run --count 5 --harnesses codex,claude",
+                "bsa run --harness codex --reviewer claude --format jsonl",
+                "bsa run --instructions \"Focus on error handling; preserve public APIs.\"",
+                "bsa run --mode local",
+                "bsa run --git-action pr --branch improvements/docs",
+                "bsa status"
+            ],
+            documentationURL: "https://github.com/tadija/boy-scout-agent#configure-delivery-and-execution")))
 } catch {
     print(error)
     exit(1)

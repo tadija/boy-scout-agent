@@ -1,13 +1,13 @@
 {
-  "originHash" : "dc9594bc78d8637ab00bb99e98c70eead9a406d37cb1bc8e36f21592f15d09be",
+  "originHash" : "1357417d0a8289e4cbe3bb9a9647f317ec840af9ae835a1213105be0b5a150b5",
   "pins" : [
     {
       "identity" : "swift-agent",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/tadija/swift-agent.git",
       "state" : {
-        "revision" : "fff1d27feb1be9ecbeea71bab3121b607a313abe",
-        "version" : "0.2.3"
+        "revision" : "351737608978a15897ae659601cb7410cf4616bd",
+        "version" : "0.2.4"
       }
     }
   ],

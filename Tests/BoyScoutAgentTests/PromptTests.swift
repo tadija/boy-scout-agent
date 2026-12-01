@@ -41,7 +41,8 @@ final class AgentDefinitionTests: XCTestCase {
         XCTAssertEqual(agent.defaultGitAction, .commit)
         XCTAssertEqual(agent.defaultLayout, .standard)
         XCTAssertNil(agent.completionCriteria)
-        XCTAssertNil(Configuration(agent: agent).resolvedCompletionCriteria)
+        XCTAssertNil(Configuration(agent: agent).completionCriteria)
+        XCTAssertNil(Configuration(agent: agent).reviewerHarness)
         XCTAssertEqual(agent.stateNamespace, "bsa")
         XCTAssertEqual(Configuration(agent: .boyScout).commitIdentity, agent.commitIdentity)
     }

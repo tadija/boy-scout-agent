@@ -9,6 +9,10 @@ final class ProductTests: RepositoryTestCase {
         XCTAssertEqual(config.mode, .git)
         XCTAssertEqual(config.gitAction, .commit)
         XCTAssertEqual(config.layout, .standard)
+        let mission = try config.resolvedMission(workspace: repo, agent: .boyScout)
+        XCTAssertEqual(mission.origin, "embedded")
+        XCTAssertEqual(mission.markdown, AgentDefinition.boyScout.mission)
+        XCTAssertNil(mission.completionCriteria)
         XCTAssertEqual(config.commitIdentity, "Boy Scout Agent <boy-scout-agent@localhost>")
         let first = try run { cwd in
             try self.write("value.txt", "after\n", at: cwd)

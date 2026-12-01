@@ -24,6 +24,10 @@ grep -Eq "^Boy Scout Agent $version( \([^()]+\))?$" "$fixture/version"
 
 "$bsa" --help > "$fixture/help"
 grep -q 'Usage: bsa ' "$fixture/help"
+grep -q 'small, verified codebase improvements' "$fixture/help"
+grep -q 'bsa run --harness codex --reviewer claude --format jsonl' "$fixture/help"
+grep -q -- '--reviewer NAME' "$fixture/help"
+grep -q -- '--format FORMAT' "$fixture/help"
 # Specialized products must never generate developer projects.
 if "$bsa" init unwanted-agent > "$fixture/scaffold" 2>&1; then exit 1; fi
 [ ! -e unwanted-agent ]
@@ -119,3 +123,100 @@ before=$(git rev-parse HEAD)
 [ "$(cat value.txt)" = after ]
 [ "$(git rev-parse HEAD)" = "$before" ]
 printf 'BSA continuous saturation and local delivery smoke test passed\n'
+
+# Optional upstream workflows retain BSA's identity, mission, and Git defaults.
+mkdir "$fixture/review-project"
+cd "$fixture/review-project"
+git init -q -b main
+git config user.name 'BSA Test'
+git config user.email bsa@example.invalid
+printf 'before\n' > value.txt
+cat > "$fixture/bin/product-reviewer" <<'HARNESS'
+#!/bin/sh
+test ! -e .git && test "$(cat value.txt)" = after || exit 1
+printf '{"accepted":true,"reason":"BSA_PRIVATE_REVIEW_REASON"}\n'
+HARNESS
+chmod +x "$fixture/bin/product-reviewer"
+printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"],"reviewerHarness":"custom","reviewerCommand":["product-reviewer","{prompt}"],"verification":["test -s value.txt"]}' > bsa.json
+git add .
+git commit -qm Initial
+"$bsa" run --reviewer custom --format jsonl > "$fixture/accepted.jsonl"
+[ "$(git show bsa:value.txt)" = after ]
+grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"
+"$bsa" status > "$fixture/review-status"
+grep -q BSA_PRIVATE_REVIEW_REASON "$fixture/review-status"
+
+cat > "$fixture/bin/product-reviewer" <<'HARNESS'
+#!/bin/sh
+printf '{"accepted":false,"reason":"BSA_PRIVATE_REJECTION"}\n'
+HARNESS
+if "$bsa" run --branch rejected --format jsonl > "$fixture/rejected.jsonl" 2> "$fixture/rejected.err"; then exit 1; fi
+if git show-ref --verify --quiet refs/heads/rejected; then exit 1; fi
+[ "$(cat value.txt)" = before ]
+
+# Discovery requires explicit selection; merely finding files cannot replace BSA.
+mkdir -p missions "$XDG_CONFIG_HOME/bsa/missions"
+printf 'BSA_USER_MISSION\n' > "$XDG_CONFIG_HOME/bsa/missions/documentation.md"
+printf 'BSA_WORKSPACE_MISSION\n' > missions/documentation.md
+"$bsa" missions > "$fixture/missions"
+grep -q 'documentation \[workspace\]' "$fixture/missions"
+"$bsa" missions documentation > "$fixture/discovered.md" 2> "$fixture/origin"
+grep -q '^BSA_WORKSPACE_MISSION' "$fixture/discovered.md"
+"$bsa" config --prompt > "$fixture/default-prompt"
+grep -q '^# Boy Scout Agent' "$fixture/default-prompt"
+"$bsa" run --mission documentation --branch discovered --format jsonl > "$fixture/discovered.jsonl" 2> "$fixture/discovered.err" && exit 1
+# The rejecting reviewer still blocks an explicitly selected discovered mission.
+grep -q BSA_WORKSPACE_MISSION "$BSA_TEST_PROMPT"
+
+# Tasks add finite assignments to the embedded guidance; queue moves stay unstaged.
+cat > "$fixture/bin/task-harness" <<'HARNESS'
+#!/bin/sh
+printf '%s\n' "$1" > "$BSA_TEST_PROMPT"
+printf 'after\n' > value.txt
+printf 'Complete the assigned improvement\nSWIFT_AGENT_MISSION_COMPLETE\n'
+HARNESS
+chmod +x "$fixture/bin/task-harness"
+cat > "$fixture/bin/product-reviewer" <<'HARNESS'
+#!/bin/sh
+test "$(cat value.txt)" = after || exit 1
+printf '{"accepted":true,"reason":"BSA_PRIVATE_REVIEW_REASON"}\n'
+HARNESS
+printf '%s\n' '{"harness":"custom","customCommand":["task-harness","{prompt}"],"reviewerHarness":"custom","reviewerCommand":["product-reviewer","{prompt}"],"verification":["test -s value.txt"]}' > bsa.json
+mkdir tasks
+printf 'BSA_ASSIGNED_TASK: correct value.txt to after.\n' > tasks/001-improve.md
+"$bsa" run --layout tasks --count 3 --format jsonl > "$fixture/tasks.jsonl"
+[ -f tasks/done/001-improve.md ]
+grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"
+grep -q BSA_ASSIGNED_TASK "$BSA_TEST_PROMPT"
+[ -z "$(git diff --cached --name-only)" ]
+[ "$(git rev-parse --abbrev-ref HEAD)" = main ]
+
+# Parse every line, rather than accepting text that merely resembles JSON.
+swift - "$fixture" <<'SWIFT'
+import Foundation
+let root = URL(fileURLWithPath: CommandLine.arguments[1])
+func events(_ name: String) throws -> [[String: Any]] {
+    let text = try String(contentsOf: root.appendingPathComponent(name + ".jsonl"), encoding: .utf8)
+    precondition(!text.contains("BSA_PRIVATE") && !text.contains("BSA_GLOBAL_GUIDANCE"))
+    let values = try text.split(separator: "\n").map {
+        try JSONSerialization.jsonObject(with: Data($0.utf8)) as! [String: Any]
+    }
+    precondition(values.first?["type"] as? String == "run_started")
+    precondition(values.last?["type"] as? String == "run_finished")
+    precondition(values.allSatisfy { $0["schemaVersion"] as? Int == 1 })
+    precondition(Set(values.compactMap { $0["sessionID"] as? String }).count == 1)
+    return values
+}
+let accepted = try events("accepted")
+precondition(accepted.contains { $0["type"] as? String == "review_finished" && $0["outcome"] as? String == "accepted" })
+precondition(accepted.contains { $0["type"] as? String == "delivery_finished" && $0["branch"] as? String == "bsa" })
+for name in ["rejected", "discovered"] {
+    let rejected = try events(name)
+    precondition(rejected.contains { $0["outcome"] as? String == "review_rejected" })
+    precondition(!rejected.contains { $0["type"] as? String == "delivery_finished" })
+}
+let tasks = try events("tasks")
+precondition(tasks.contains { $0["type"] as? String == "task_completed" })
+precondition(tasks.last?["outcome"] as? String == "tasks_empty")
+SWIFT
+printf 'BSA independent review, JSONL, mission discovery, and tasks smoke test passed\n'
