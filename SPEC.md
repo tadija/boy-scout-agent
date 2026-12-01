@@ -6,8 +6,8 @@ local commit when successful. No-op is preferable to speculative churn.
 
 ## Mission
 
-[prompt.md](Sources/bsa/prompt.md) is the canonical Boy Scout mission. Inspect the repository,
-consider at most five candidates, and prioritize correctness, reliability, warnings,
+[prompt.md](Sources/bsa/prompt.md) is the canonical Boy Scout mission. Without an
+explicit assignment, inspect the repository, consider at most five candidates, and prioritize correctness, reliability, warnings,
 maintainability, consistency, documentation, then polish. Prefer high confidence,
 low risk changes, preserve public APIs and behavior, and explore neglected areas.
 
@@ -15,7 +15,9 @@ SwiftAgent composes this mission with its mandatory execution contract, project
 guidance, and runtime history. BSA does not repeat those instructions in its mission.
 Runtime prompt overrides replace the mission through the shared CLI/configuration.
 The embedded mission is continuous and has no completion criteria by default.
-The default Markdown is embedded byte-for-byte into the executable.
+The default Markdown is embedded byte-for-byte into the executable. Discovery does
+not select a replacement automatically. In opt-in tasks layout, this mission guides
+the explicit assignment instead of selecting an unrelated improvement.
 
 ## Identity and configuration
 
@@ -42,6 +44,9 @@ XDG paths default to `~/.config` and `~/.local/share`. Branch selection
 and ownership follow SwiftAgent’s delivery rules.
 Inherited session defaults are one maximum iteration, stopping after two consecutive
 empty attempts or three failures. These remain configurable upstream behavior.
+Optional independent review, structured events, mission discovery, and tasks layout
+use the shared engine and CLI without BSA-specific restrictions. Review is disabled
+by default; standard layout and continuous improvement remain the product defaults.
 
 ## Ownership
 

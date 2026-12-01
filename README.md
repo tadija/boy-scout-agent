@@ -2,15 +2,16 @@
 
 > Leave your codebase a little better than you found it.
 
-Boy Scout Agent (`bsa`) finds a small, worthwhile improvement, verifies it, and
-creates a local Git commit to review. It prioritizes correctness and reliability.
-No useful candidate is a valid outcome.
+Boy Scout Agent (`bsa`) finds one small, worthwhile codebase improvement per
+iteration, verifies it, and creates a local Git commit for review. It prioritizes
+correctness and reliability, preserves public behavior, and leaves the repository
+unchanged when no useful candidate is found.
 
 ## Install
 
 Requires Swift, Git, and macOS or Linux. Install and authenticate Codex,
-Claude Code, Pi, OpenCode, or Gemini; alternatively use
-[Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama).
+Claude Code, Pi, OpenCode, or Gemini; alternatively
+[configure Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama).
 
 ```sh
 git clone https://github.com/tadija/boy-scout-agent.git
@@ -18,35 +19,21 @@ cd boy-scout-agent
 swift build -c release
 
 mkdir -p "$HOME/.local/bin"
-cp .build/release/bsa "$HOME/.local/bin/"
+cp "$(swift build -c release --show-bin-path)/bsa" "$HOME/.local/bin/"
 export PATH="$HOME/.local/bin:$PATH"
 
 bsa --version
 ```
 
 Keep `~/.local/bin` on your `PATH`. The installed executable needs no source checkout.
-Run `bsa update` to build and install GitHub `main`; updates require Swift, network
-access, and a writable installation directory. See [source updates](https://github.com/tadija/swift-agent/blob/main/Docs/SourceUpdates.md).
+`bsa update` rebuilds and installs from GitHub `main`; see
+[source updates](https://github.com/tadija/swift-agent/blob/main/Docs/SourceUpdates.md).
 
-## Get started
+## Run and review
 
-In a trusted Git repository with at least one commit:
-
-```sh
-bsa run
-bsa status
-
-git diff HEAD...bsa
-git merge bsa
-```
-
-BSA isolates work in Git worktrees and commits verified changes to the `bsa`
-branch; later runs continue it. Review before merging or pushing. Use
-`--branch NAME` to choose another branch. Tools and checks run with your account's
-privileges, so use trusted projects and commands.
-
-Swift packages use `swift test` automatically. For other projects, set your checks
-in `bsa.json`:
+In a trusted Git repository with at least one commit, configure verification first.
+Swift packages use `swift test` automatically. For other projects, add your checks
+to `bsa.json`, for example:
 
 ```json
 {
@@ -54,75 +41,101 @@ in `bsa.json`:
 }
 ```
 
-## Usage
+Then run one iteration and review the result:
 
 ```sh
-# Focus the mission
-bsa run --instructions "Improve CSV importer errors; preserve public APIs."
-
-# Try up to five improvements
-bsa run --count 5 --harness claude
-
-# Rotate harnesses sequentially across up to six attempts
-bsa run --count 6 --harnesses codex,claude
-
-# Commit to a specific branch using your Git identity
-bsa run --branch improvements/docs --identity git
-
-# Leave verified edits in the current checkout without committing
-bsa run --mode local
-
-# Push a topic branch and open or reuse a pull request
-bsa run --git-action pr --branch improvements/docs
-
-# Try up to ten improvements within an hour
-bsa run --count 10 --duration 1h
-
-# Replace the mission with your own Markdown
-bsa run --prompt ./missions/improve-docs.md
-
-# Review results or stop an active session
-bsa history
-bsa stop
+bsa run
+bsa status
+git diff HEAD...bsa
+# Merge after reviewing any commits on the bsa branch.
+git merge bsa
 ```
 
-BSA defaults to `mode: git`, `gitAction: commit`, and the standard workspace layout.
-Use `--mode local` for verified edits without commits, or `--git-action push`
-and `--git-action pr` to publish explicitly. Use `--identity git` for your Git identity.
+BSA works in isolated Git worktrees and commits to the `bsa` branch; subsequent
+runs continue that branch. Nothing is pushed by default. Use `--branch NAME` for
+another branch or `--mode local` to leave verified edits in the current checkout
+without committing. Tools and checks run with your account's permissions;
+worktrees are not a filesystem sandbox.
 
-BSA stays continuous by default, stopping at configured limits or repeated empty/failed
-attempts. Finite assignments can opt in with `--completion-criteria TEXT`.
-Configure rotation with `"harnesses": ["codex", "claude"]`; existing `harness`
-settings still work, and `--harness NAME` clears a configured rotation.
-See the [specification](SPEC.md) for rotation and completion details.
+## Guide the mission
 
-Use `bsa config` to inspect settings, `bsa config --prompt` to preview the prompt,
-and `bsa --help` for commands. Configuration lives in `bsa.json` and
-`~/.config/bsa/config.json`; state lives in `~/.local/share/bsa`, with XDG overrides.
+The [built-in mission](Sources/bsa/prompt.md) selects one high-confidence,
+low-risk improvement, from correctness fixes to documentation and polish.
+No prompt file is needed. Add project guidance or allow more attempts:
+
+```sh
+bsa run --instructions "Improve CSV importer errors; preserve public APIs."
+bsa run --count 5 --harness claude
+bsa run --count 10 --duration 1h
+```
+
+Each iteration starts a fresh agent. Runs stop at their limits or after repeated
+empty attempts or failures. Use `bsa history` to review outcomes and `bsa stop`
+to request cancellation.
+
+To replace the mission, write your objective and constraints in Markdown:
+
+```sh
+bsa run --prompt ./missions/improve-docs.md
+```
+
+`bsa missions` discovers workspace `missions/*.md`, user
+`~/.config/bsa/missions/*.md`, and bundled examples. Selection is explicit with
+`--mission NAME`; discovery never replaces the embedded Boy Scout mission by itself.
+
+## Configure delivery and execution
+
+```sh
+# Leave verified edits without commits
+bsa run --mode local
+
+# Commit to another branch using your Git identity
+bsa run --branch improvements/docs --identity git
+
+# Push a topic branch and open or reuse a pull request (requires gh)
+bsa run --git-action pr --branch improvements/docs
+
+# Rotate harnesses across up to six attempts
+bsa run --count 6 --harnesses codex,claude
+
+# Independently review verified results before delivery
+bsa run --harness codex --reviewer claude
+
+# Stream machine-readable lifecycle events (diagnostics stay on stderr)
+bsa run --format jsonl > events.jsonl
+```
+
+Review is optional and complements verification. To configure rotation and review:
+
+```json
+{
+  "harnesses": ["codex", "claude"],
+  "reviewerHarness": "claude",
+  "maxIterations": 6,
+  "verification": ["python3 -m unittest discover -s tests"]
+}
+```
+
+The standard layout remains the default. For explicit codebase assignments, place
+Markdown files in `tasks/` and run `bsa run --layout tasks --count 10`.
+SwiftAgent manages `wip/` and `done/` in the invocation workspace; queue moves stay
+unstaged. The embedded mission guides each task. See upstream
+[workflows](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md)
+for review, events, and task lifecycle details.
+
+Runtime settings belong in `bsa.json` or `~/.config/bsa/config.json`; CLI options
+override them. Use `bsa config` to inspect settings, `bsa config --prompt` to
+preview the resolved mission and execution contract, and `bsa --help` for options.
 
 See SwiftAgent's [configuration](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md)
 and [operations](https://github.com/tadija/swift-agent/blob/main/Docs/Operations.md)
-guides for further details, including recurring schedules. Use `bsa` in place of
-`swift-agent` in runtime commands and paths.
+guides for verification, harnesses, schedules, state paths, and recovery. Use `bsa`
+in place of `swift-agent` in runtime commands and paths.
 
 ## Development
 
-[SwiftAgent](https://github.com/tadija/swift-agent) supplies the engine, CLI, build
-tooling, and updater. BSA supplies its [mission](Sources/bsa/prompt.md),
+[SwiftAgent](https://github.com/tadija/swift-agent) supplies the engine, shared CLI,
+build tooling, and updater. BSA supplies its [mission](Sources/bsa/prompt.md),
 [product declaration](Sources/bsa/agent.json), and [entry point](Sources/bsa/main.swift).
-See the [specification](SPEC.md) for product details and coverage ownership.
-
-```sh
-swift build --product bsa
-swift test --parallel --num-workers 4
-swift build -c release
-
-mkdir -p /tmp/bsa-bin
-cp .build/release/bsa /tmp/bsa-bin/
-
-sh Tests/Integration/cli-smoke.sh /tmp/bsa-bin/bsa
-```
-
----
-
-`done for fun`
+See the [development guide](Docs/Development.md) for build and test commands, and
+the [specification](SPEC.md) for product behavior and coverage ownership.
