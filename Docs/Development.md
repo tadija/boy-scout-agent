@@ -4,7 +4,7 @@ Build and test the product from the repository root:
 
 ```sh
 swift build --product bsa
-swift test --parallel --num-workers 4
+swift test
 swift build -c release --product bsa
 
 mkdir -p /tmp/bsa-bin
@@ -13,10 +13,18 @@ cp "$(swift build -c release --show-bin-path)/bsa" /tmp/bsa-bin/
 sh Tests/Integration/cli-smoke.sh /tmp/bsa-bin/bsa
 ```
 
-The smoke test runs an installed executable against disposable fixtures with
-deterministic harnesses. It checks product assembly, mission overrides, configuration,
-branch defaults, rotation, independent review, JSONL events, discovery, and tasks.
-No live model services are used.
+Unit tests check the embedded mission, generated product metadata, and BSA defaults.
+`ProductTests.swift` also runs one real Git-backed iteration to verify that the
+assembled product resolves its mission and creates a commit with BSA's branch,
+author, and subject. Its small fixture stays local to that test; the shared
+`RepositoryTestCase` remains in SwiftAgent. The installed CLI smoke test uses one
+disposable repository and a deterministic harness to check BSA help, version,
+configuration/state namespaces, embedded and replacement missions, default branch,
+and commit identity. No live model services are used.
+
+Shared repository fixtures and execution regressions belong to
+[SwiftAgent's test suite](https://github.com/tadija/swift-agent/blob/main/Docs/Tests.md).
+BSA does not repeat rotation, review, JSONL, tasks, or stopping tests here.
 
 BSA owns its mission, product metadata, executable entry point, and distribution.
 Shared engine, CLI, scheduler, and updater regressions belong in SwiftAgent.
@@ -27,4 +35,20 @@ See the [product specification](../SPEC.md#ownership) for coverage ownership.
 `Package.swift` declares the supported SwiftAgent release range. When adopting a
 new API, update the dependency requirement to a release that contains it and
 resolve dependencies before building. `Package.resolved` records the resolved
-revision; custom help is configured in `Sources/bsa/main.swift`.
+revision. `Sources/bsa/main.swift` owns the concise overview and product examples.
+The entry point passes overview text and examples through SwiftAgent’s CLIHelp;
+the shared CLI renders top-level help and its aliases. Command help such as
+`bsa run --help` retains SwiftAgent’s complete command and option reference.
+
+## Shared coverage
+
+The product smoke test keeps BSA's identity, namespaces, defaults, and mission
+assembly. Shared behavior is covered in SwiftAgent:
+
+| Behavior | Upstream coverage |
+| --- | --- |
+| Repeated runs and mission overrides | [package-consumer-smoke.sh](https://github.com/tadija/swift-agent/blob/main/Tests/Integration/package-consumer-smoke.sh) |
+| Rotation, CLI harness precedence, explicit completion, saturation | [missions-smoke.sh](https://github.com/tadija/swift-agent/blob/main/Tests/Integration/missions-smoke.sh) |
+| Mission discovery and embedded fallback | [MissionDiscoveryTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/MissionDiscoveryTests.swift) |
+| Review, JSONL schema/privacy, task lifecycle | [workflows-smoke.swift](https://github.com/tadija/swift-agent/blob/main/Tests/Integration/workflows-smoke.swift), [ReviewExecutionTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/ReviewExecutionTests.swift), [TasksTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/TasksTests.swift) |
+| Local and Git delivery, branch/config precedence | [DeliveryTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/DeliveryTests.swift), [cli-commands-smoke.sh](https://github.com/tadija/swift-agent/blob/main/Tests/Integration/cli-commands-smoke.sh) |

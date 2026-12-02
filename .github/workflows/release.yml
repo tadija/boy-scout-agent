@@ -1,0 +1,18 @@
+name: Binary release
+on:
+  push:
+    tags: ['[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: binary-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: tadija/swift-agent/.github/workflows/binary-release.yml@b1bc904dadd15a907dc229aad705293d11b24115
+    with:
+      product: bsa
+      tooling-ref: b1bc904dadd15a907dc229aad705293d11b24115

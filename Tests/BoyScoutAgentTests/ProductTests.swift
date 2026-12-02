@@ -2,8 +2,28 @@ import XCTest
 import SwiftAgent
 @testable import bsa
 
-final class ProductTests: RepositoryTestCase {
+final class ProductTests: XCTestCase {
     func testBSAConfigurationAndCommitIdentity() throws {
+        let files = FileManager.default
+        let temporary = files.temporaryDirectory.appendingPathComponent("bsa-product-" + UUID().uuidString)
+        let checkout = temporary.appendingPathComponent("project")
+        try files.createDirectory(at: checkout, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: temporary) }
+        let commands = CommandRunner()
+        func write(_ path: String, _ contents: String, at directory: URL) throws {
+            try Data(contents.utf8).write(to: directory.appendingPathComponent(path))
+        }
+        @discardableResult func git(_ arguments: [String]) throws -> String {
+            let result = try commands.run("/usr/bin/env", ["git"] + arguments, cwd: checkout, cancellable: false)
+            guard result.status == 0 else { throw AgentError.message(result.output) }
+            return result.output.trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+        try git(["init", "-q", "-b", "main"])
+        try write("value.txt", "before\n", at: checkout)
+        try write("bsa.json", "{\"verification\":[\"test -s value.txt\"]}", at: checkout)
+        try git(["add", "."])
+        try git(["-c", "user.name=BSA Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "Initial"])
+
         let repo = try Workspace(at: checkout)
         let config = try Configuration.load(workspace: repo, agent: .boyScout)
         XCTAssertEqual(config.mode, .git)
@@ -13,11 +33,13 @@ final class ProductTests: RepositoryTestCase {
         XCTAssertEqual(mission.origin, "embedded")
         XCTAssertEqual(mission.markdown, AgentDefinition.boyScout.mission)
         XCTAssertNil(mission.completionCriteria)
-        XCTAssertEqual(config.commitIdentity, "Boy Scout Agent <boy-scout-agent@localhost>")
-        let first = try run { cwd in
-            try self.write("value.txt", "after\n", at: cwd)
-            return self.success()
+        XCTAssertEqual(config.gitIdentity, "Boy Scout Agent <boy-scout-agent@localhost>")
+        let harness = ProductHarness { cwd in
+            try write("value.txt", "after\n", at: cwd)
+            return CommandResult(status: 0, output: "Correct the value fixture", timedOut: false)
         }
+        let first = try Runner(agent: .boyScout).run(at: checkout, harness: harness,
+            dataDirectory: temporary.appendingPathComponent("state"))
         XCTAssertEqual(first.outcome, "committed", first.detail ?? "")
         XCTAssertEqual(first.branch, "bsa")
         XCTAssertEqual(first.mode, .git)
@@ -26,4 +48,11 @@ final class ProductTests: RepositoryTestCase {
         XCTAssertEqual(try git(["show", "-s", "--format=%an <%ae>|%s", first.branch]),
                        "Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the value fixture")
     }
+}
+
+private struct ProductHarness: HarnessAdapter {
+    let name = "product-fixture"
+    let action: (URL) throws -> CommandResult
+    func detect(in directory: URL) throws {}
+    func run(prompt: String, cwd: URL, timeout: TimeInterval) throws -> CommandResult { try action(cwd) }
 }

@@ -16,10 +16,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
-      - run: swift test --parallel --num-workers 4
+      - run: swift test
       - name: Build and install CLI
         run: |
-          swift build -c release
+          swift build -c release --product bsa
           mkdir -p /tmp/bsa-bin
           cp .build/release/bsa /tmp/bsa-bin/
       - run: sh Tests/Integration/cli-smoke.sh /tmp/bsa-bin/bsa

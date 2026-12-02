@@ -22,10 +22,10 @@ the explicit assignment instead of selecting an unrelated improvement.
 ## Identity and configuration
 
 [agent.json](Sources/bsa/agent.json) supplies the product name, executable name,
-version, commit identity and update source. The entry point assembles
+version, gitIdentity, gitBranch and update source. The entry point assembles
 the generated metadata and mission. SwiftAgent derives namespaces
 and branch behavior. BSA uses the standard workspace layout and selects `git` delivery
-with Git action `commit` on the `bsa` branch unless `branch` configuration or
+with Git action `commit` on the `bsa` branch unless `gitBranch` configuration or
 `--branch NAME` selects another destination. CLI selection
 overrides configuration.
 
@@ -33,7 +33,7 @@ overrides configuration.
 | --- | --- |
 | Name / executable | Boy Scout Agent / `bsa` |
 | Commit identity | `Boy Scout Agent <boy-scout-agent@localhost>` |
-| Commit subject / branch | `bsa: <summary>` / `bsa` or explicit `branch` |
+| Commit subject / branch | `bsa: <summary>` / `bsa` or explicit `gitBranch` |
 | Repository / global config | `bsa.json` / `$XDG_CONFIG_HOME/bsa/config.json` |
 | History and schedules | `$XDG_DATA_HOME/bsa` |
 | Git lock / stop marker | `bsa.lock` / `bsa.stop` |

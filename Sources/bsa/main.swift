@@ -10,32 +10,42 @@ extension AgentDefinition {
     static let boyScout = AgentDefinition(
         name: EmbeddedProduct.metadata.name, executableName: EmbeddedProduct.metadata.executableName,
         mission: EmbeddedMission.prompt,
-        commitIdentity: EmbeddedProduct.metadata.commitIdentity,
+        commitIdentity: EmbeddedProduct.metadata.gitIdentity,
         defaultMode: EmbeddedProduct.metadata.mode.flatMap(DeliveryMode.init(rawValue:)) ?? .local,
-        defaultBranch: EmbeddedProduct.metadata.branch,
+        defaultBranch: EmbeddedProduct.metadata.gitBranch,
         defaultGitAction: EmbeddedProduct.metadata.gitAction.flatMap(GitAction.init(rawValue:)) ?? .commit,
         defaultLayout: .standard)
 }
 
 let product = EmbeddedProduct.metadata
+let arguments = Array(CommandLine.arguments.dropFirst())
+
 do {
     let update = try product.update.map {
         try SourceUpdateConfiguration(repository: $0.repository, reference: $0.reference)
     }
-    exit(AgentCLI.run(agent: .boyScout, version: product.displayVersion, sourceUpdate: update,
-        help: CLIHelp(
-            summary: "small, verified codebase improvements.",
-            examples: [
-                "bsa run",
-                "bsa run --count 5 --harnesses codex,claude",
-                "bsa run --harness codex --reviewer claude --format jsonl",
-                "bsa run --instructions \"Focus on error handling; preserve public APIs.\"",
-                "bsa run --mode local",
-                "bsa run --git-action pr --branch improvements/docs",
-                "bsa status"
-            ],
-            documentationURL: "https://github.com/tadija/boy-scout-agent#configure-delivery-and-execution")))
+    exit(AgentCLI.run(agent: .boyScout, arguments: arguments, version: product.displayVersion,
+        sourceUpdate: update, help: BSA.configuration))
 } catch {
     print(error)
     exit(1)
+}
+
+// MARK: - Product presentation
+
+/// Product-owned overview and examples; command and option handling stays in SwiftAgentCLI.
+enum BSA {
+    static let configuration = CLIHelp(
+        summary: "small, verified codebase improvements.",
+        examples: [
+            "bsa run",
+            "bsa run --count 5 --harnesses codex,claude",
+            "bsa run --harness codex --reviewer claude --format jsonl",
+            "bsa run --instructions \"Focus on error handling; preserve public APIs.\"",
+            "bsa run --mode local",
+            "bsa run --action pr --branch improvements/docs"
+        ],
+        documentationURL: "https://github.com/tadija/boy-scout-agent#configure-delivery-and-execution",
+        overview: "Find a small improvement, verify it, and create a local commit on the bsa branch.")
+
 }

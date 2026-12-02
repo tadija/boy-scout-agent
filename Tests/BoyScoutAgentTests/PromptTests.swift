@@ -20,11 +20,12 @@ final class AgentDefinitionTests: XCTestCase {
         XCTAssertEqual(product.executableName, json["executableName"] as? String)
         XCTAssertEqual(product.version, json["version"] as? String)
         XCTAssertFalse(try XCTUnwrap(product.build).isEmpty)
-        XCTAssertEqual(product.commitIdentity, json["commitIdentity"] as? String)
+        XCTAssertEqual(product.gitIdentity, json["gitIdentity"] as? String)
+        XCTAssertEqual(product.gitBranch, "bsa")
         XCTAssertEqual(product.mode, "git")
         XCTAssertEqual(product.gitAction, "commit")
         XCTAssertNil(product.layout)
-        XCTAssertEqual(AgentDefinition.boyScout.commitIdentity, product.commitIdentity)
+        XCTAssertEqual(AgentDefinition.boyScout.commitIdentity, product.gitIdentity)
         XCTAssertEqual(product.displayVersion, "Boy Scout Agent " + product.version
             + (product.build.map { " (\($0))" } ?? ""))
         XCTAssertEqual(product.update?.repository, "https://github.com/tadija/boy-scout-agent.git")
@@ -41,10 +42,12 @@ final class AgentDefinitionTests: XCTestCase {
         XCTAssertEqual(agent.defaultGitAction, .commit)
         XCTAssertEqual(agent.defaultLayout, .standard)
         XCTAssertNil(agent.completionCriteria)
-        XCTAssertNil(Configuration(agent: agent).completionCriteria)
-        XCTAssertNil(Configuration(agent: agent).reviewerHarness)
         XCTAssertEqual(agent.stateNamespace, "bsa")
-        XCTAssertEqual(Configuration(agent: .boyScout).commitIdentity, agent.commitIdentity)
+        let config = Configuration(agent: agent)
+        XCTAssertEqual(config.mode, .git)
+        XCTAssertEqual(config.gitAction, .commit)
+        XCTAssertEqual(config.layout, .standard)
+        XCTAssertEqual(config.gitIdentity, agent.commitIdentity)
     }
 
 }

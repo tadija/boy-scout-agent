@@ -1,11 +1,11 @@
 {
   "name": "Boy Scout Agent",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "executableName": "bsa",
   "mode": "git",
   "gitAction": "commit",
-  "branch": "bsa",
-  "commitIdentity": "Boy Scout Agent <boy-scout-agent@localhost>",
+  "gitBranch": "bsa",
+  "gitIdentity": "Boy Scout Agent <boy-scout-agent@localhost>",
   "update": {
     "repository": "https://github.com/tadija/boy-scout-agent.git"
   }
