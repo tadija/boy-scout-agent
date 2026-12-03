@@ -9,6 +9,21 @@ unchanged when no useful candidate is found.
 
 ## Install
 
+### Homebrew
+
+Install precompiled binaries with the [Homebrew tap](https://github.com/tadija/homebrew-tap):
+
+```sh
+brew tap tadija/tap
+brew install bsa
+```
+
+If Homebrew requires trust, run `brew trust --formula tadija/tap/bsa` and retry.
+No Swift compiler is needed. Install and authenticate a supported agent CLI, or
+configure Ollama. Update with `brew update && brew upgrade bsa`.
+
+### Download a binary
+
 Precompiled archives for macOS ARM64/Intel and Linux ARM64/x86-64 are distributed
 through GitHub Releases. See [binary installation and release process](Docs/Releases.md)
 for downloads, checksum verification, runtime requirements, and package-manager updates.
@@ -21,17 +36,14 @@ Claude Code, Pi, OpenCode, or Gemini; alternatively
 
 ```sh
 git clone https://github.com/tadija/boy-scout-agent.git
-cd boy-scout-agent
-swift build -c release
+./boy-scout-agent/install.sh
 
-mkdir -p "$HOME/.local/bin"
-cp "$(swift build -c release --show-bin-path)/bsa" "$HOME/.local/bin/"
-export PATH="$HOME/.local/bin:$PATH"
-
-bsa --version
+"$HOME/.local/bin/bsa" --version
 ```
 
-Keep `~/.local/bin` on your `PATH`. The installed executable needs no source checkout.
+The script builds a release binary and installs it to `~/.local/bin`. To choose
+another destination, run `INSTALL_DIR=/path/to/bin ./boy-scout-agent/install.sh`.
+Keep the install directory on your `PATH`. The installed executable needs no source checkout.
 `bsa update` rebuilds and installs from GitHub `main`; see
 [source updates](https://github.com/tadija/swift-agent/blob/main/Docs/SourceUpdates.md).
 
@@ -70,53 +82,23 @@ low-risk improvement, from correctness fixes to documentation and polish.
 No prompt file is needed. Add project guidance or allow more attempts:
 
 ```sh
-bsa run --instructions "Improve CSV importer errors; preserve public APIs."
+# Give the CSV importer a bedside manner.
+bsa run --instructions "Make CSV import errors explain which row failed and how to fix it."
+# Send a scout into the dusty corners.
+bsa run --instructions "Find an overlooked edge case and add a focused regression test."
+# Help the next person get to their first successful run.
+bsa run --instructions "Try the README quickstart; fix one confusing or missing step."
+# Leave the campsite tidier without moving the tents.
+bsa run --instructions "Replace one misleading name or stale comment; preserve public APIs."
+
 bsa run --count 5 --harness claude
 bsa run --count 10 --duration 1h
 ```
 
 The mission is continuous: BSA keeps looking for improvements up to the configured
 limits. Use `bsa config --prompt` to preview its mission and project guidance.
-
-## Configure delivery and execution
-
-BSA settings live in workspace `bsa.json` or user `~/.config/bsa/config.json`.
-Its defaults are Git delivery, local commits on branch `bsa`, the Boy Scout commit
-identity, and the embedded mission. `bsa --help` shows the product overview;
-`bsa run --help` shows the full command reference.
-
-For saved executor rotation and optional independent review, extend `bsa.json`:
-
-```json
-{
-  "harnesses": ["codex", "claude"],
-  "reviewerHarness": "claude",
-  "maxIterations": 6,
-  "verification": ["python3 -m unittest discover -s tests"]
-}
-```
-
-Omit `missionName` to retain the Boy Scout mission. `bsa missions` lists effective
-workspace, user, and bundled missions. Each executor and reviewer invocation starts
-a fresh conversation; history supplies continuity between iterations.
-
-Git settings use `gitAction`, `gitBranch`, and `gitIdentity` in JSON. Their CLI
-flags are `--action`, `--branch`, and `--identity`.
-
-SwiftAgent supplies the shared features and their documentation:
-
-- [Configuration](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md):
-  harness selection, verification, delivery modes, branches, and runtime overrides.
-- [Missions](https://github.com/tadija/swift-agent/blob/main/Docs/Missions.md):
-  replacing the embedded mission with `--prompt` or selecting `--mission`.
-- [Workflows](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md):
-  independent review, JSONL output, and task queues.
-- [Operations](https://github.com/tadija/swift-agent/blob/main/Docs/Operations.md):
-  history, stopping, schedules, and recovery.
-
-Use `bsa` in place of `swift-agent` in commands and paths. The
-[agent product guide](https://github.com/tadija/swift-agent/blob/main/Docs/README.md#using-an-agent-product)
-explains how shared instructions apply to specialized products.
+See [configuration](Docs/Configuration.md) for delivery, executor rotation, and
+independent review settings.
 
 ## Development
 
@@ -124,7 +106,7 @@ explains how shared instructions apply to specialized products.
 build tooling, and updater. BSA supplies its [mission](Sources/bsa/prompt.md),
 [product declaration](Sources/bsa/agent.json), and [entry point](Sources/bsa/main.swift).
 See the [development guide](Docs/Development.md) for build and test commands, and
-the [specification](SPEC.md) for product behavior and coverage ownership.
+the [specification](Docs/Specs.md) for product behavior and coverage ownership.
 
 ---
 

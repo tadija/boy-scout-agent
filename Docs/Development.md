@@ -28,7 +28,7 @@ BSA does not repeat rotation, review, JSONL, tasks, or stopping tests here.
 
 BSA owns its mission, product metadata, executable entry point, and distribution.
 Shared engine, CLI, scheduler, and updater regressions belong in SwiftAgent.
-See the [product specification](../SPEC.md#ownership) for coverage ownership.
+See the [product specification](Specs.md#ownership) for coverage ownership.
 
 ## Updating SwiftAgent
 

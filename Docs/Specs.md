@@ -6,7 +6,7 @@ local commit when successful. No-op is preferable to speculative churn.
 
 ## Mission
 
-[prompt.md](Sources/bsa/prompt.md) is the canonical Boy Scout mission. Without an
+[prompt.md](../Sources/bsa/prompt.md) is the canonical Boy Scout mission. Without an
 explicit assignment, inspect the repository, consider at most five candidates, and prioritize correctness, reliability, warnings,
 maintainability, consistency, documentation, then polish. Prefer high confidence,
 low risk changes, preserve public APIs and behavior, and explore neglected areas.
@@ -21,7 +21,7 @@ the explicit assignment instead of selecting an unrelated improvement.
 
 ## Identity and configuration
 
-[agent.json](Sources/bsa/agent.json) supplies the product name, executable name,
+[agent.json](../Sources/bsa/agent.json) supplies the product name, executable name,
 version, gitIdentity, gitBranch and update source. The entry point assembles
 the generated metadata and mission. SwiftAgent derives namespaces
 and branch behavior. BSA uses the standard workspace layout and selects `git` delivery
@@ -59,9 +59,9 @@ BSA owns the mission and definition, executable entry point, version, trusted up
 source, and independent install/distribution support. SwiftAgent owns the build
 plugin, generated APIs and complete source update mechanism. Installed
 binaries remain self-contained on macOS and Linux. `bsa update` retains atomic
-replacement from BSA's GitHub `main`; see [installation](README.md#install).
+replacement from BSA's GitHub `main`; see [installation](../README.md#install).
 The shared runtime `init` creates configuration; developer project scaffolding
 is not enabled. Automatic upstream build stamps replace downstream CI metadata
 mutation. Product assembly, configuration, and representative installed workflows
 are tested here; scheduler, updater, and execution edge-case regressions belong
-upstream. See [development](README.md#development) for coverage ownership.
+upstream. See [development](../README.md#development) for coverage ownership.

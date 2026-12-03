@@ -68,6 +68,7 @@ it does not download binaries or preserve the release version/channel.
 Use Homebrew/Mise to upgrade managed installations. The updater rejects known
 Homebrew paths, but custom prefixes and Mise paths are not exhaustively detected.
 
-No formula is changed here. Homebrew formulae need architecture-specific URLs and
-checksums, `bin.install "bsa"`, the macOS minimum or Linux system dependencies,
-and a `--version` test. Mise can select the same predictable asset names.
+The [Homebrew tap](https://github.com/tadija/homebrew-tap) distributes these binaries
+with architecture-specific URLs and checksums. See its
+[release maintenance guide](https://github.com/tadija/homebrew-tap/blob/main/Docs/Release.md)
+for formula updates. Mise can select the same predictable asset names.
