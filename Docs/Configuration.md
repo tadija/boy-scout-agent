@@ -5,6 +5,10 @@ Its defaults are Git delivery, local commits on branch `bsa`, the Boy Scout comm
 identity, and the embedded mission. `bsa --help` shows the product overview;
 `bsa run --help` shows the full command reference.
 
+Configure `verification` commands for your project. Swift packages use `swift test`
+automatically; otherwise BSA warns and continues when verification is unset.
+Set `"verification": []` or use `--skip-checks` to skip explicitly.
+
 For saved executor rotation and optional independent review, extend `bsa.json`:
 
 ```json
@@ -16,9 +20,12 @@ For saved executor rotation and optional independent review, extend `bsa.json`:
 }
 ```
 
-Omit `missionName` to retain the Boy Scout mission. `bsa missions` lists effective
+Omit `missionName` to retain the Boy Scout mission. `bsa mission list` lists effective
 workspace, user, and bundled missions. Each executor and reviewer invocation starts
 a fresh conversation; history supplies continuity between iterations.
+
+Delivery uses `"delivery": "git"` (or `"local"`) and `--delivery`. Execution
+uses `"mode": "standard"`, `"io"`, or `"tasks"` and `--mode`.
 
 Git settings use `gitAction`, `gitBranch`, and `gitIdentity` in JSON. Their CLI
 flags are `--action`, `--branch`, and `--identity`.
@@ -34,6 +41,25 @@ SwiftAgent supplies the shared features and their documentation:
 - [Operations](https://github.com/tadija/swift-agent/blob/main/Docs/Operations.md):
   history, stopping, schedules, and recovery.
 
-Use `bsa` in place of `swift-agent` in commands and paths. The
+Use `bsa` in place of `swag` in commands and paths. The
 [agent product guide](https://github.com/tadija/swift-agent/blob/main/Docs/README.md#using-an-agent-product)
 explains how shared instructions apply to specialized products.
+
+## Execution modes and task reports
+
+`bsa run --mode tasks --count 10` processes Markdown assignments using the
+Boy Scout mission as reusable guidance. Unfinished assignments resume from `wip/`;
+completed assignments move to `done/` after successful delivery. Queue moves and
+reports stay unstaged in the invocation workspace.
+
+Tasks generate per-task reports and `tasks-report.md` by default. Set
+`"taskReports": false` to disable reporting, or place `task-report-template.md` in
+the queue root to customize per-task reports. See the shared
+[task workflow](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md#tasks-mode)
+for report placeholders and reserved filenames.
+
+Default `missions`, `tasks`, `input`, and `output` directories accept any case and
+an optional leading dot; multiple matching variants are errors. Nondefault
+`tasksPath`, `inputPath`, and `outputPath` values select exact relative paths.
+Use `bsa mission list` to discover missions, `bsa mission NAME` to print one, and
+`bsa harness` to inspect available executors.

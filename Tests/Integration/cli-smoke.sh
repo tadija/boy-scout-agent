@@ -26,7 +26,7 @@ grep -Eq "^Boy Scout Agent $version( \([^()]+\))?$" "$fixture/version"
 grep -q 'Usage: bsa ' "$fixture/help"
 grep -q 'small, verified codebase improvements' "$fixture/help"
 grep -q 'bsa run --harness codex --reviewer claude --format jsonl' "$fixture/help"
-grep -q 'bsa missions' "$fixture/help"
+grep -q 'bsa mission' "$fixture/help"
 grep -q 'Full command and option reference: bsa run --help' "$fixture/help"
 # Top-level aliases use BSA's overview, while command help retains shared options.
 if grep -q 'Run options:' "$fixture/help"; then exit 1; fi
@@ -36,11 +36,16 @@ for alias in -h help; do
     "$bsa" "$alias" > "$fixture/alias-help"
     cmp "$fixture/help" "$fixture/alias-help"
 done
+"$bsa" mission list > "$fixture/missions"
+grep -q documentation "$fixture/missions"
+"$bsa" mission documentation > "$fixture/documentation-mission"
+[ -s "$fixture/documentation-mission" ]
+grep -q 'https://github.com/tadija/boy-scout-agent/blob/main/Docs/Configuration.md' "$fixture/help"
 "$bsa" run --help > "$fixture/full-help"
 grep -q -- '--action ACTION' "$fixture/full-help"
 grep -q -- '--reviewer NAME' "$fixture/full-help"
 grep -q -- '--format FORMAT' "$fixture/full-help"
-grep -q -- '--layout LAYOUT' "$fixture/full-help"
+grep -q -- '--mode MODE' "$fixture/full-help"
 # Specialized products must never generate developer projects.
 if "$bsa" init unwanted-agent > "$fixture/scaffold" 2>&1; then exit 1; fi
 [ ! -e unwanted-agent ]
@@ -48,9 +53,9 @@ if "$bsa" init unwanted-agent > "$fixture/scaffold" 2>&1; then exit 1; fi
 [ -f bsa.json ]
 grep -q '"gitIdentity" : "Boy Scout Agent <boy-scout-agent@localhost>"' bsa.json
 grep -q '"gitBranch" : null' bsa.json
-grep -q '"mode" : "git"' bsa.json
+grep -q '"delivery" : "git"' bsa.json
 grep -q '"gitAction" : "commit"' bsa.json
-grep -q '"layout" : "standard"' bsa.json
+grep -q '"mode" : "standard"' bsa.json
 # Verify discovery of the product configuration namespace.
 printf '%s\n' '{"instructions":"BSA_GLOBAL_GUIDANCE"}' > "$XDG_CONFIG_HOME/bsa/config.json"
 printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"],"verification":["test -s value.txt"]}' > bsa.json
@@ -73,7 +78,7 @@ grep -q 'Leave the codebase a little better' "$BSA_TEST_PROMPT"
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ]
 
 "$bsa" status > "$fixture/status"
-grep -q 'Mode: git. Layout: standard. Git action: commit' "$fixture/status"
+grep -q 'Delivery: git. Mode: standard. Git action: commit' "$fixture/status"
 grep -q 'Completed 1 iteration(s): 1 change(s), 0 failure(s).' "$fixture/run"
 
 # Runtime Git settings and mission replacement work in the standalone product.
@@ -85,5 +90,16 @@ printf 'BSA_RUNTIME_MISSION\n' > "$fixture/override.md"
 grep -q BSA_RUNTIME_MISSION "$BSA_TEST_PROMPT"
 grep -q 'committed on custom-improvements' "$fixture/override-run"
 if grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"; then exit 1; fi
+
+# Missing verification warns without blocking the first run.
+printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"]}' > bsa.json
+"$bsa" run --branch without-verification > "$fixture/without-verification" 2> "$fixture/without-verification-stderr"
+grep -q 'committed on without-verification' "$fixture/without-verification"
+grep -q 'Warning: No verification configured' "$fixture/without-verification-stderr"
+"$bsa" doctor > "$fixture/doctor" 2> "$fixture/doctor-stderr"
+grep -q 'Warning: No verification configured' "$fixture/doctor-stderr"
+printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"],"verification":[]}' > bsa.json
+"$bsa" doctor > "$fixture/doctor-skipped" 2> "$fixture/doctor-skipped-stderr"
+if grep -q 'No verification configured' "$fixture/doctor-skipped-stderr"; then exit 1; fi
 
 printf 'BSA product CLI smoke test passed\n'

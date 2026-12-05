@@ -9,10 +9,15 @@ concurrency:
   group: binary-release-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  validate:
+    uses: ./.github/workflows/test.yml
+    with:
+      full: true
   release:
+    needs: validate
     permissions:
       contents: write
-    uses: tadija/swift-agent/.github/workflows/binary-release.yml@b1bc904dadd15a907dc229aad705293d11b24115
+    uses: tadija/swift-agent/.github/workflows/binary-release.yml@acc7e4724a36326683e27ddc23a49b6cfbb2f5ee
     with:
       product: bsa
-      tooling-ref: b1bc904dadd15a907dc229aad705293d11b24115
+      tooling-ref: acc7e4724a36326683e27ddc23a49b6cfbb2f5ee

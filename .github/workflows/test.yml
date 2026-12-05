@@ -1,7 +1,19 @@
 name: Swift
-on: [push, pull_request]
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_call:
+    inputs:
+      full:
+        description: Run complete integration and release-build checks
+        type: boolean
+        default: false
 permissions:
   contents: read
+concurrency:
+  group: swift-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:
@@ -16,19 +28,34 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
-      - run: swift test
+      - name: Product test suite
+        run: swift test --parallel --num-workers 4 --xunit-output "$RUNNER_TEMP/bsa-tests.xml"
+      - name: Save test timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: ${{ runner.temp }}/bsa-tests.xml
+          if-no-files-found: ignore
       - name: Build and install CLI
+        if: inputs.full
         run: |
           swift build -c release --product bsa
           mkdir -p /tmp/bsa-bin
           cp .build/release/bsa /tmp/bsa-bin/
-      - run: sh Tests/Integration/cli-smoke.sh /tmp/bsa-bin/bsa
+      - name: Product CLI smoke test
+        run: |
+          binary="$(swift build --show-bin-path)/bsa"
+          if [ "${{ inputs.full }}" = true ]; then binary=/tmp/bsa-bin/bsa; fi
+          sh Tests/Integration/cli-smoke.sh "$binary"
       - name: Package tested CLI
+        if: inputs.full
         run: |
           mkdir -p dist/bsa
           cp /tmp/bsa-bin/bsa README.md LICENSE dist/bsa/
           tar -czf "dist/bsa-$(uname -s)-$(uname -m).tar.gz" -C dist bsa
       - uses: actions/upload-artifact@v4
+        if: inputs.full
         with:
           name: bsa-${{ matrix.os }}
           path: dist/*.tar.gz
