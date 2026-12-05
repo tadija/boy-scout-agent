@@ -1,5 +1,5 @@
 import XCTest
-import SwiftAgent
+import SwiftAgentKit
 @testable import bsa
 
 final class ProductTests: XCTestCase {
@@ -38,15 +38,16 @@ final class ProductTests: XCTestCase {
             try write("value.txt", "after\n", at: cwd)
             return CommandResult(status: 0, output: "Correct the value fixture", timedOut: false)
         }
-        let first = try Runner(agent: .boyScout).run(at: checkout, harness: harness,
-            dataDirectory: temporary.appendingPathComponent("state"))
+        let first = try Runner(agent: .boyScout).run(
+            at: checkout, harness: harness, dataDirectory: temporary.appendingPathComponent("state"))
         XCTAssertEqual(first.outcome, "committed", first.detail ?? "")
         XCTAssertEqual(first.branch, "bsa")
         XCTAssertEqual(first.mode, .git)
         XCTAssertEqual(first.gitAction, .commit)
         XCTAssertEqual(first.layout, .standard)
-        XCTAssertEqual(try git(["show", "-s", "--format=%an <%ae>|%s", first.branch]),
-                       "Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the value fixture")
+        XCTAssertEqual(
+            try git(["show", "-s", "--format=%an <%ae>|%s", first.branch]),
+            "Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the value fixture")
     }
 }
 

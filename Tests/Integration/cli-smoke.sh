@@ -26,7 +26,7 @@ grep -Eq "^Boy Scout Agent $version( \([^()]+\))?$" "$fixture/version"
 grep -q 'Usage: bsa ' "$fixture/help"
 grep -q 'small, verified codebase improvements' "$fixture/help"
 grep -q 'bsa run --harness codex --reviewer claude --format jsonl' "$fixture/help"
-grep -q 'bsa missions' "$fixture/help"
+grep -q 'bsa mission' "$fixture/help"
 grep -q 'Full command and option reference: bsa run --help' "$fixture/help"
 # Top-level aliases use BSA's overview, while command help retains shared options.
 if grep -q 'Run options:' "$fixture/help"; then exit 1; fi
@@ -36,6 +36,11 @@ for alias in -h help; do
     "$bsa" "$alias" > "$fixture/alias-help"
     cmp "$fixture/help" "$fixture/alias-help"
 done
+"$bsa" mission list > "$fixture/missions"
+grep -q documentation "$fixture/missions"
+"$bsa" mission documentation > "$fixture/documentation-mission"
+[ -s "$fixture/documentation-mission" ]
+grep -q 'https://github.com/tadija/boy-scout-agent/blob/main/Docs/Configuration.md' "$fixture/help"
 "$bsa" run --help > "$fixture/full-help"
 grep -q -- '--action ACTION' "$fixture/full-help"
 grep -q -- '--reviewer NAME' "$fixture/full-help"
@@ -85,5 +90,16 @@ printf 'BSA_RUNTIME_MISSION\n' > "$fixture/override.md"
 grep -q BSA_RUNTIME_MISSION "$BSA_TEST_PROMPT"
 grep -q 'committed on custom-improvements' "$fixture/override-run"
 if grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"; then exit 1; fi
+
+# Missing verification warns without blocking the first run.
+printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"]}' > bsa.json
+"$bsa" run --branch without-verification > "$fixture/without-verification" 2> "$fixture/without-verification-stderr"
+grep -q 'committed on without-verification' "$fixture/without-verification"
+grep -q 'Warning: No verification configured' "$fixture/without-verification-stderr"
+"$bsa" doctor > "$fixture/doctor" 2> "$fixture/doctor-stderr"
+grep -q 'Warning: No verification configured' "$fixture/doctor-stderr"
+printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"],"verification":[]}' > bsa.json
+"$bsa" doctor > "$fixture/doctor-skipped" 2> "$fixture/doctor-skipped-stderr"
+if grep -q 'No verification configured' "$fixture/doctor-skipped-stderr"; then exit 1; fi
 
 printf 'BSA product CLI smoke test passed\n'

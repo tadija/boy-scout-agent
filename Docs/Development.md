@@ -32,10 +32,11 @@ See the [product specification](Specs.md#ownership) for coverage ownership.
 
 ## Updating SwiftAgent
 
-`Package.swift` declares the supported SwiftAgent release range. When adopting a
-new API, update the dependency requirement to a release that contains it and
-resolve dependencies before building. `Package.resolved` records the resolved
-revision. `Sources/bsa/main.swift` owns the concise overview and product examples.
+`Package.swift` supports SwiftAgent 0.3.x through the `SwiftAgentKit` library.
+`Package.resolved` records the exact tested revision. Use
+`swift package update swift-agent` to adopt newer upstream changes and rerun
+the product checks before committing the updated lockfile.
+`Sources/bsa/main.swift` owns the concise overview and product examples.
 The entry point passes overview text and examples through SwiftAgent’s CLIHelp;
 the shared CLI renders top-level help and its aliases. Command help such as
 `bsa run --help` retains SwiftAgent’s complete command and option reference.
@@ -52,3 +53,12 @@ assembly. Shared behavior is covered in SwiftAgent:
 | Mission discovery and embedded fallback | [MissionDiscoveryTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/MissionDiscoveryTests.swift) |
 | Review, JSONL schema/privacy, task lifecycle | [workflows-smoke.swift](https://github.com/tadija/swift-agent/blob/main/Tests/Integration/workflows-smoke.swift), [ReviewExecutionTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/ReviewExecutionTests.swift), [TasksTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/TasksTests.swift) |
 | Local and Git delivery, branch/config precedence | [DeliveryTests.swift](https://github.com/tadija/swift-agent/blob/main/Tests/SwiftAgentTests/DeliveryTests.swift), [cli-commands-smoke.sh](https://github.com/tadija/swift-agent/blob/main/Tests/Integration/cli-commands-smoke.sh) |
+
+## Formatting
+
+Use the shared `.swift-format` configuration (four spaces, 128 columns):
+
+```sh
+swift format format --in-place --recursive Package.swift Sources Tests
+swift format lint --strict --recursive Package.swift Sources Tests
+```

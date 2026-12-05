@@ -2,6 +2,9 @@ name: Swift
 on: [push, pull_request]
 permissions:
   contents: read
+concurrency:
+  group: swift-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
     strategy:
@@ -16,7 +19,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
-      - run: swift test
+      - name: Product test suite
+        run: swift test --parallel --num-workers 4 --xunit-output "$RUNNER_TEMP/bsa-tests.xml"
+      - name: Save test timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: ${{ runner.temp }}/bsa-tests.xml
+          if-no-files-found: ignore
       - name: Build and install CLI
         run: |
           swift build -c release --product bsa

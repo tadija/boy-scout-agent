@@ -44,6 +44,10 @@ XDG paths default to `~/.config` and `~/.local/share`. Branch selection
 and ownership follow SwiftAgent’s delivery rules.
 Inherited session defaults are one maximum iteration, stopping after two consecutive
 empty attempts or three failures. These remain configurable upstream behavior.
+Unconfigured verification uses automatic Swift checks when available; otherwise the
+CLI warns and continues. Explicit `verification: []` skips project checks.
+Task reports are enabled by default; queue lifecycle and directory discovery follow
+SwiftAgent’s shared rules.
 Optional independent review, structured events, mission discovery, and tasks layout
 use the shared engine and CLI without BSA-specific restrictions. Review is disabled
 by default; standard layout and continuous improvement remain the product defaults.
@@ -59,7 +63,7 @@ BSA owns the mission and definition, executable entry point, version, trusted up
 source, and independent install/distribution support. SwiftAgent owns the build
 plugin, generated APIs and complete source update mechanism. Installed
 binaries remain self-contained on macOS and Linux. `bsa update` retains atomic
-replacement from BSA's GitHub `main`; see [installation](../README.md#install).
+replacement from BSA's GitHub `main`; see [installation](Installation.md).
 The shared runtime `init` creates configuration; developer project scaffolding
 is not enabled. Automatic upstream build stamps replace downstream CI metadata
 mutation. Product assembly, configuration, and representative installed workflows

@@ -7,45 +7,10 @@ iteration, verifies it, and creates a local Git commit for review. It prioritize
 correctness and reliability, preserves public behavior, and leaves the repository
 unchanged when no useful candidate is found.
 
-## Install
+[Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
 
-### Homebrew
-
-Install precompiled binaries with the [Homebrew tap](https://github.com/tadija/homebrew-tap):
-
-```sh
-brew tap tadija/tap
-brew install bsa
-```
-
-If Homebrew requires trust, run `brew trust --formula tadija/tap/bsa` and retry.
-No Swift compiler is needed. Install and authenticate a supported agent CLI, or
-configure Ollama. Update with `brew update && brew upgrade bsa`.
-
-### Download a binary
-
-Precompiled archives for macOS ARM64/Intel and Linux ARM64/x86-64 are distributed
-through GitHub Releases. See [binary installation and release process](Docs/Releases.md)
-for downloads, checksum verification, runtime requirements, and package-manager updates.
-
-### Build from source
-
-Requires Swift 6.4+, Git, and macOS 13+ or Linux. Install and authenticate Codex,
-Claude Code, Pi, OpenCode, or Gemini; alternatively
-[configure Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama).
-
-```sh
-git clone https://github.com/tadija/boy-scout-agent.git
-./boy-scout-agent/install.sh
-
-"$HOME/.local/bin/bsa" --version
-```
-
-The script builds a release binary and installs it to `~/.local/bin`. To choose
-another destination, run `INSTALL_DIR=/path/to/bin ./boy-scout-agent/install.sh`.
-Keep the install directory on your `PATH`. The installed executable needs no source checkout.
-`bsa update` rebuilds and installs from GitHub `main`; see
-[source updates](https://github.com/tadija/swift-agent/blob/main/Docs/SourceUpdates.md).
+Before running, install and authenticate Codex, Claude Code, Pi, OpenCode, or Gemini,
+or [configure Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama).
 
 ## Run and review
 
@@ -64,6 +29,7 @@ Then run one iteration and review the result:
 ```sh
 bsa run
 bsa status
+bsa history
 git diff HEAD...bsa
 # Merge after reviewing any commits on the bsa branch.
 git merge bsa
@@ -95,10 +61,29 @@ bsa run --count 5 --harness claude
 bsa run --count 10 --duration 1h
 ```
 
-The mission is continuous: BSA keeps looking for improvements up to the configured
+Explore reusable missions or process a queue of Markdown assignments with BSA's guidance:
+
+```sh
+bsa mission list
+bsa mission documentation
+bsa run --mission documentation --count 3
+bsa run --layout tasks --count 10
+bsa run --count 6 --harnesses codex,claude --reviewer claude
+```
+
+Tasks resume unfinished work first and generate progress reports. See
+[workflows](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md)
+for task lifecycle, reports, IO layout, and JSONL output.
+
+Use `bsa run --prompt mission.md` to replace the embedded mission, or save reusable
+missions in `missions/NAME.md` and select them with `--mission NAME`. Workspace
+missions take precedence over user missions in `~/.config/bsa/missions/`, then
+bundled missions. Finite missions stop after verified completion.
+
+The built-in Boy Scout mission is continuous: BSA keeps looking for improvements up to the configured
 limits. Use `bsa config --prompt` to preview its mission and project guidance.
 See [configuration](Docs/Configuration.md) for delivery, executor rotation, and
-independent review settings.
+independent review settings. Use `bsa stop` to request cancellation.
 
 ## Development
 
