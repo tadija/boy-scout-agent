@@ -56,8 +56,8 @@ Upload failures leave an unpublished draft; existing published releases are refu
 Do not publish the release separately first. **Run workflow** tests branches or
 tags using Actions artifacts only, without publishing. Intel results require CI.
 
-`release.yml` pins SwiftAgent’s reusable workflow and tooling to SwiftAgent 0.3.0 revision
-`24e37f768c2651a3760c45545d3e551812aacb96`. Update both pins together when adopting new tooling.
+`release.yml` pins SwiftAgent’s reusable workflow and tooling to SwiftAgent 0.3.1 revision
+`16af127c09274e67f450a8f00bc3f18cf0bf77be`. Update both pins together when adopting new tooling.
 The Swift package dependency remains independently pinned by Package.resolved.
 
 ## Updates and package managers

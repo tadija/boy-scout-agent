@@ -2,10 +2,9 @@
 
 > Leave your codebase a little better than you found it.
 
-Boy Scout Agent (`bsa`) finds one small, worthwhile codebase improvement per
-iteration, verifies it, and creates a local Git commit for review. It prioritizes
-correctness and reliability, preserves public behavior, and leaves the repository
-unchanged when no useful candidate is found.
+Boy Scout Agent (`bsa`) finds one worthwhile codebase improvement per iteration,
+verifies it, and creates a local Git commit for review. It prioritizes correctness
+and reliability while preserving public behavior.
 
 [Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
 
@@ -35,63 +34,49 @@ git diff HEAD...bsa
 git merge bsa
 ```
 
-BSA works in isolated Git worktrees and commits to the `bsa` branch; subsequent
-runs continue that branch. Nothing is pushed by default. Use `--branch NAME` for
-another branch or `--delivery local` to leave verified edits in the current checkout
-without committing. Tools and checks run with your account's permissions;
-worktrees are not a filesystem sandbox.
+BSA uses isolated Git worktrees and continues the `bsa` branch across runs.
+Nothing is pushed by default. Use `--branch NAME` for another branch or
+`--delivery local` for edits without a commit. Worktrees are not a filesystem
+sandbox. See [configuration](Docs/Configuration.md) for delivery and verification.
 
 ## Guide the mission
 
-The [built-in mission](Sources/bsa/prompt.md) selects one high-confidence,
-low-risk improvement, from correctness fixes to documentation and polish.
-No prompt file is needed. Add project guidance or allow more attempts:
+The [built-in mission](Sources/bsa/prompt.md) looks for focused improvements;
+no prompt file is needed. Add guidance, choose another mission, or process queued
+assignments:
 
 ```sh
-# Give the CSV importer a bedside manner.
-bsa run --instructions "Make CSV import errors explain which row failed and how to fix it."
-# Send a scout into the dusty corners.
-bsa run --instructions "Find an overlooked edge case and add a focused regression test."
-# Help the next person get to their first successful run.
-bsa run --instructions "Try the README quickstart; fix one confusing or missing step."
-# Leave the campsite tidier without moving the tents.
-bsa run --instructions "Replace one misleading name or stale comment; preserve public APIs."
+# Guide or replace the mission.
+bsa run --instructions "Focus on error handling; preserve public APIs."
+bsa run --prompt mission.md
+bsa config --prompt
 
-bsa run --count 5 --harness claude
-bsa run --count 10 --duration 1h
-```
-
-Explore reusable missions or process a queue of Markdown assignments with BSA's guidance:
-
-```sh
+# Explore and select reusable missions.
 bsa mission list
 bsa mission documentation
 bsa run --mission documentation --count 3
-bsa run --mode tasks --count 10
+
+# Set run limits and choose executors or review.
+bsa run --count 5 --harness claude
+bsa run --count 10 --duration 1h
 bsa run --count 6 --harnesses codex,claude --reviewer claude
+
+# Process Markdown assignments in tasks/ or stop an active run.
+bsa run --mode tasks --count 10
+bsa stop
 ```
 
-Tasks resume unfinished work first and generate progress reports. See
+The Boy Scout mission runs until its configured limits; finite missions can stop
+after verified completion. See [configuration](Docs/Configuration.md) for mission
+overrides, executor rotation, and review, and
 [workflows](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md)
-for task lifecycle, reports, IO mode, and JSONL output.
-
-Use `bsa run --prompt mission.md` to replace the embedded mission, or save reusable
-missions in `missions/NAME.md` and select them with `--mission NAME`. Workspace
-missions take precedence over user missions in `~/.config/bsa/missions/`, then
-bundled missions. Finite missions stop after verified completion.
-
-The built-in Boy Scout mission is continuous: BSA keeps looking for improvements up to the configured
-limits. Use `bsa config --prompt` to preview its mission and project guidance.
-See [configuration](Docs/Configuration.md) for delivery, executor rotation, and
-independent review settings. Use `bsa stop` to request cancellation.
+for task queues, reports, and IO mode.
 
 ## Development
 
-[SwiftAgent](https://github.com/tadija/swift-agent) supplies the engine, shared CLI,
-build tooling, and updater. BSA supplies its [mission](Sources/bsa/prompt.md),
-[product declaration](Sources/bsa/agent.json), and [entry point](Sources/bsa/main.swift).
-See the [development guide](Docs/Development.md) for build and test commands, and
-the [specification](Docs/Specs.md) for product behavior and coverage ownership.
+[SwiftAgent](https://github.com/tadija/swift-agent) supplies the engine and shared
+tooling. See the [development guide](Docs/Development.md) for builds and tests,
+and the [specification](Docs/Specs.md) for product behavior and ownership.
 
 ---
 
