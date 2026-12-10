@@ -51,14 +51,14 @@ if "$bsa" init unwanted-agent > "$fixture/scaffold" 2>&1; then exit 1; fi
 [ ! -e unwanted-agent ]
 "$bsa" init > "$fixture/init"
 [ -f bsa.json ]
-grep -q '"gitIdentity" : "Boy Scout Agent <boy-scout-agent@localhost>"' bsa.json
-grep -q '"gitBranch" : null' bsa.json
+grep -q '"identity" : "Boy Scout Agent <boy-scout-agent@localhost>"' bsa.json
+grep -q '"branch" : null' bsa.json
 grep -q '"delivery" : "git"' bsa.json
-grep -q '"gitAction" : "commit"' bsa.json
+grep -q '"action" : "commit"' bsa.json
 grep -q '"mode" : "standard"' bsa.json
 # Verify discovery of the product configuration namespace.
 printf '%s\n' '{"instructions":"BSA_GLOBAL_GUIDANCE"}' > "$XDG_CONFIG_HOME/bsa/config.json"
-printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"],"verification":["test -s value.txt"]}' > bsa.json
+printf '%s\n' '{"harness":{"name":"custom","customCommand":["product-harness","{prompt}"]},"verification":["test -s value.txt"]}' > bsa.json
 git init -q -b main
 git config user.name 'BSA Test'
 git config user.email bsa@example.invalid
@@ -82,9 +82,9 @@ grep -q 'Delivery: git. Mode: standard. Git action: commit' "$fixture/status"
 grep -q 'Completed 1 iteration(s): 1 change(s), 0 failure(s).' "$fixture/run"
 
 # Runtime Git settings and mission replacement work in the standalone product.
-printf '%s\n' '{"gitIdentity":"Boy Scout Agent <boy-scout-agent@localhost>","gitBranch":"configured-improvements","harness":"custom","customCommand":["product-harness","{prompt}"],"verification":["test -s value.txt"]}' > bsa.json
+printf '%s\n' '{"git":{"identity":"Boy Scout Agent <boy-scout-agent@localhost>","branch":"configured-improvements"},"harness":{"name":"custom","customCommand":["product-harness","{prompt}"]},"verification":["test -s value.txt"]}' > bsa.json
 "$bsa" config > "$fixture/configured"
-grep -q '"gitBranch" : "configured-improvements"' "$fixture/configured"
+grep -q '"branch" : "configured-improvements"' "$fixture/configured"
 printf 'BSA_RUNTIME_MISSION\n' > "$fixture/override.md"
 "$bsa" run --prompt "$fixture/override.md" --action commit --branch custom-improvements > "$fixture/override-run"
 grep -q BSA_RUNTIME_MISSION "$BSA_TEST_PROMPT"
@@ -92,13 +92,13 @@ grep -q 'committed on custom-improvements' "$fixture/override-run"
 if grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"; then exit 1; fi
 
 # Missing verification warns without blocking the first run.
-printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"]}' > bsa.json
+printf '%s\n' '{"harness":{"name":"custom","customCommand":["product-harness","{prompt}"]}}' > bsa.json
 "$bsa" run --branch without-verification > "$fixture/without-verification" 2> "$fixture/without-verification-stderr"
 grep -q 'committed on without-verification' "$fixture/without-verification"
 grep -q 'Warning: No verification configured' "$fixture/without-verification-stderr"
 "$bsa" doctor > "$fixture/doctor" 2> "$fixture/doctor-stderr"
 grep -q 'Warning: No verification configured' "$fixture/doctor-stderr"
-printf '%s\n' '{"harness":"custom","customCommand":["product-harness","{prompt}"],"verification":[]}' > bsa.json
+printf '%s\n' '{"harness":{"name":"custom","customCommand":["product-harness","{prompt}"]},"verification":[]}' > bsa.json
 "$bsa" doctor > "$fixture/doctor-skipped" 2> "$fixture/doctor-skipped-stderr"
 if grep -q 'No verification configured' "$fixture/doctor-skipped-stderr"; then exit 1; fi
 

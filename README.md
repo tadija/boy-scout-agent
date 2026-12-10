@@ -9,7 +9,8 @@ and reliability while preserving public behavior.
 [Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
 
 Before running, install and authenticate Codex, Claude Code, Pi, OpenCode, or Gemini,
-or [configure Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama).
+or configure [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama)
+or an [OpenAI-compatible endpoint](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints).
 
 ## Run and review
 
@@ -28,7 +29,8 @@ Then run one iteration and review the result:
 ```sh
 bsa run
 bsa status
-bsa history
+bsa history --limit 20
+bsa doctor --check
 
 git diff HEAD...bsa
 git merge bsa
@@ -61,7 +63,9 @@ bsa run --count 5 --harness claude
 bsa run --count 10 --duration 1h
 bsa run --count 6 --harnesses codex,claude --reviewer claude
 
-# Process Markdown assignments in tasks/ or stop an active run.
+# Manage and process Markdown assignments in tasks/ or stop an active run.
+bsa task add "Harden input parsing" --body "Reject malformed lines cleanly."
+bsa task list
 bsa run --mode tasks --count 10
 bsa stop
 ```

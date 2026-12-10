@@ -32,7 +32,7 @@ See the [product specification](Specs.md#ownership) for coverage ownership.
 
 ## Updating SwiftAgent
 
-`Package.swift` supports SwiftAgent 0.3.x starting at 0.3.1 through the
+`Package.swift` supports SwiftAgent 0.3.x starting at 0.3.2 through the
 `SwiftAgentKit` library. `Package.resolved` records the exact tested release. Run
 `swift package update swift-agent` to adopt newer compatible releases, then rerun
 the product checks before committing the updated lockfile.

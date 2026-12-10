@@ -25,7 +25,7 @@ the explicit assignment instead of selecting an unrelated improvement.
 version, gitIdentity, gitBranch and update source. The entry point assembles
 the generated metadata and mission. SwiftAgent derives namespaces
 and branch behavior. BSA uses the standard execution mode and selects `git` delivery
-with Git action `commit` on the `bsa` branch unless `gitBranch` configuration or
+with Git action `commit` on the `bsa` branch unless `git.branch` configuration or
 `--branch NAME` selects another destination. CLI selection
 overrides configuration.
 
@@ -33,7 +33,7 @@ overrides configuration.
 | --- | --- |
 | Name / executable | Boy Scout Agent / `bsa` |
 | Commit identity | `Boy Scout Agent <boy-scout-agent@localhost>` |
-| Commit subject / branch | `bsa: <summary>` / `bsa` or explicit `gitBranch` |
+| Commit subject / branch | `bsa: <summary>` / `bsa` or explicit `git.branch` |
 | Repository / global config | `bsa.json` / `$XDG_CONFIG_HOME/bsa/config.json` |
 | History and schedules | `$XDG_DATA_HOME/bsa` |
 | Git lock / stop marker | `bsa.lock` / `bsa.stop` |

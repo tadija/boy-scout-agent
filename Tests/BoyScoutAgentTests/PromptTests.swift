@@ -45,9 +45,9 @@ final class AgentDefinitionTests: XCTestCase {
         XCTAssertNil(agent.completionCriteria)
         let config = Configuration(agent: agent)
         XCTAssertEqual(config.delivery, .git)
-        XCTAssertEqual(config.gitAction, .commit)
+        XCTAssertEqual(config.git.action, .commit)
         XCTAssertEqual(config.mode, .standard)
-        XCTAssertEqual(config.gitIdentity, agent.gitIdentity)
+        XCTAssertEqual(config.git.identity, agent.gitIdentity)
     }
 
 }
