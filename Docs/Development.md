@@ -32,14 +32,14 @@ See the [product specification](Specs.md#ownership) for coverage ownership.
 
 ## Updating SwiftAgent
 
-`Package.swift` supports SwiftAgent 0.3.x starting at 0.3.2 through the
+`Package.swift` supports SwiftAgent 0.3.x starting at 0.3.3 through the
 `SwiftAgentKit` library. `Package.resolved` records the exact tested release. Run
 `swift package update swift-agent` to adopt newer compatible releases, then rerun
 the product checks before committing the updated lockfile.
 `Sources/bsa/main.swift` owns the concise overview and product examples.
 The entry point passes overview text and examples through SwiftAgent’s CLIHelp;
-the shared CLI renders top-level help and its aliases. Command help such as
-`bsa run --help` retains SwiftAgent’s complete command and option reference.
+the shared CLI renders top-level help and its aliases. Per-command help such as
+`bsa run --help` renders focused command options and BSA defaults.
 
 ## Shared coverage
 

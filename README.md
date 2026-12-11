@@ -8,9 +8,9 @@ and reliability while preserving public behavior.
 
 [Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
 
-Before running, install and authenticate Codex, Claude Code, Pi, OpenCode, or Gemini,
+Before running, install and authenticate Codex, Claude Code, Pi, OpenCode, Gemini, Antigravity (`agy`), or GitHub Copilot,
 or configure [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama)
-or an [OpenAI-compatible endpoint](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints).
+or an [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints)-compatible endpoint.
 
 ## Run and review
 
@@ -29,17 +29,19 @@ Then run one iteration and review the result:
 ```sh
 bsa run
 bsa status
-bsa history --limit 20
+bsa history --limit 20 --format json
 bsa doctor --check
 
 git diff HEAD...bsa
 git merge bsa
 ```
 
-BSA uses isolated Git worktrees and continues the `bsa` branch across runs.
-Nothing is pushed by default. Use `--branch NAME` for another branch or
-`--delivery local` for edits without a commit. Worktrees are not a filesystem
-sandbox. See [configuration](Docs/Configuration.md) for delivery and verification.
+Run `bsa <command> --help` for full options on any command. BSA uses isolated Git
+worktrees and continues the `bsa` branch across runs. Nothing is pushed by default.
+Use `--branch NAME` for another branch, `--delivery local` for edits without a
+commit, `--sandbox workspace` for opt-in OS write sandboxing (`sandbox-exec` on
+macOS, `bwrap` on Linux), or `--verbose` to stream live harness output. See
+[configuration](Docs/Configuration.md) for delivery and verification.
 
 ## Guide the mission
 
@@ -61,7 +63,7 @@ bsa run --mission documentation --count 3
 # Set run limits and choose executors or review.
 bsa run --count 5 --harness claude
 bsa run --count 10 --duration 1h
-bsa run --count 6 --harnesses codex,claude --reviewer claude
+bsa run --count 6 --harness codex,claude --reviewer gemini
 
 # Manage and process Markdown assignments in tasks/ or stop an active run.
 bsa task add "Harden input parsing" --body "Reject malformed lines cleanly."

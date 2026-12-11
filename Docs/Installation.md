@@ -21,9 +21,10 @@ for downloads, checksum verification, runtime requirements, and package-manager 
 
 ## Build from source
 
-Requires Swift 6.4+, Git, and macOS 13+ or Linux. Install and authenticate Codex,
-Claude Code, Pi, OpenCode, or Gemini; alternatively
-[configure Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama).
+Requires Swift 6.1+, Git, and macOS 13+ or Linux. Install and authenticate Codex,
+Claude Code, Pi, OpenCode, Gemini, Antigravity (`agy`), or GitHub Copilot; alternatively configure
+[Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama)
+or an [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints)-compatible endpoint.
 
 ```sh
 git clone https://github.com/tadija/boy-scout-agent.git

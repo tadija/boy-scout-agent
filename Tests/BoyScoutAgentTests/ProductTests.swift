@@ -3,14 +3,14 @@ import SwiftAgentKit
 @testable import bsa
 
 final class ProductTests: XCTestCase {
-    func testBSAConfigurationAndCommitIdentity() throws {
+    func testBSAConfigurationAndCommitIdentity() async throws {
         let files = FileManager.default
         let temporary = files.temporaryDirectory.appendingPathComponent("bsa-product-" + UUID().uuidString)
         let checkout = temporary.appendingPathComponent("project")
         try files.createDirectory(at: checkout, withIntermediateDirectories: true)
         defer { try? files.removeItem(at: temporary) }
         let commands = CommandRunner()
-        func write(_ path: String, _ contents: String, at directory: URL) throws {
+        @Sendable func write(_ path: String, _ contents: String, at directory: URL) throws {
             try Data(contents.utf8).write(to: directory.appendingPathComponent(path))
         }
         @discardableResult func git(_ arguments: [String]) throws -> String {
@@ -26,9 +26,9 @@ final class ProductTests: XCTestCase {
 
         let repo = try Workspace(at: checkout)
         let config = try Configuration.load(workspace: repo, agent: .boyScout)
-        XCTAssertEqual(config.delivery, .git)
+        XCTAssertEqual(config.workspace.delivery, .git)
         XCTAssertEqual(config.git.action, .commit)
-        XCTAssertEqual(config.mode, .standard)
+        XCTAssertEqual(config.workspace.mode, .standard)
         let mission = try config.resolvedMission(workspace: repo, agent: .boyScout)
         XCTAssertEqual(mission.origin, "embedded")
         XCTAssertEqual(mission.markdown, AgentDefinition.boyScout.mission)
@@ -38,9 +38,9 @@ final class ProductTests: XCTestCase {
             try write("value.txt", "after\n", at: cwd)
             return CommandResult(status: 0, output: "Correct the value fixture", timedOut: false)
         }
-        let first = try Runner(agent: .boyScout).run(
+        let first = try await Runner(agent: .boyScout).run(
             at: checkout, harness: harness, dataDirectory: temporary.appendingPathComponent("state"))
-        XCTAssertEqual(first.outcome, "committed", first.detail ?? "")
+        XCTAssertEqual(first.outcome, .committed, first.detail ?? "")
         XCTAssertEqual(first.branch, "bsa")
         XCTAssertEqual(first.delivery, .git)
         XCTAssertEqual(first.gitAction, .commit)
@@ -53,7 +53,7 @@ final class ProductTests: XCTestCase {
 
 private struct ProductHarness: HarnessAdapter {
     let name = "product-fixture"
-    let action: (URL) throws -> CommandResult
-    func detect(in directory: URL) throws {}
-    func run(prompt: String, cwd: URL, timeout: TimeInterval) throws -> CommandResult { try action(cwd) }
+    let action: @Sendable (URL) throws -> CommandResult
+    func detect(in directory: URL) async throws {}
+    func run(prompt: String, cwd: URL, timeout: TimeInterval) async throws -> CommandResult { try action(cwd) }
 }
