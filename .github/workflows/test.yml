@@ -28,6 +28,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
+      - name: Format lint
+        run: swift format lint --strict --recursive Package.swift Sources Tests
       - name: Product test suite
         run: swift test --parallel --num-workers 4 --xunit-output "$RUNNER_TEMP/bsa-tests.xml"
       - name: Save test timings

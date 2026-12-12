@@ -6,11 +6,10 @@ Boy Scout Agent (`bsa`) finds one worthwhile codebase improvement per iteration,
 verifies it, and creates a local Git commit for review. It prioritizes correctness
 and reliability while preserving public behavior.
 
-[Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
+Choose Codex, Claude Code, Pi, OpenCode, Gemini, Antigravity, Copilot,
+native [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama) or [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints), or any custom tools.
 
-Before running, install and authenticate Codex, Claude Code, Pi, OpenCode, or Gemini,
-or configure [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama)
-or an [OpenAI-compatible endpoint](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints).
+[Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
 
 ## Run and review
 
@@ -29,17 +28,18 @@ Then run one iteration and review the result:
 ```sh
 bsa run
 bsa status
-bsa history --limit 20
+bsa history --limit 20 --format json
 bsa doctor --check
 
 git diff HEAD...bsa
 git merge bsa
 ```
 
-BSA uses isolated Git worktrees and continues the `bsa` branch across runs.
-Nothing is pushed by default. Use `--branch NAME` for another branch or
-`--delivery local` for edits without a commit. Worktrees are not a filesystem
-sandbox. See [configuration](Docs/Configuration.md) for delivery and verification.
+BSA uses isolated Git worktrees, continues the `bsa` branch across runs, and
+pushes nothing by default. Pass `--branch NAME` or `--delivery local` to change
+delivery, `--verbose` to stream live harness output, `--sandbox workspace` to
+confine writes, or run `bsa <command> --help` for full options. See
+[configuration](Docs/Configuration.md) for delivery and verification.
 
 ## Guide the mission
 
@@ -61,7 +61,7 @@ bsa run --mission documentation --count 3
 # Set run limits and choose executors or review.
 bsa run --count 5 --harness claude
 bsa run --count 10 --duration 1h
-bsa run --count 6 --harnesses codex,claude --reviewer claude
+bsa run --count 6 --harness codex,claude --reviewer gemini
 
 # Manage and process Markdown assignments in tasks/ or stop an active run.
 bsa task add "Harden input parsing" --body "Reject malformed lines cleanly."

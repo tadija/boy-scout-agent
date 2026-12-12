@@ -1,9 +1,10 @@
 # Configure delivery and execution
 
-BSA settings live in workspace `bsa.json` or user `~/.config/bsa/config.json`.
-Its defaults are Git delivery, local commits on branch `bsa`, the Boy Scout commit
-identity, and the embedded mission. `bsa --help` shows the product overview;
-`bsa run --help` shows the full command reference.
+BSA settings live in workspace `bsa.json` or user `~/.config/bsa/config.json`
+(`//` and `/* ... */` comments are supported). Its defaults are Git delivery,
+local commits on branch `bsa`, the Boy Scout commit identity, and the embedded
+mission. `bsa --help` shows the product overview; `bsa <command> --help` (e.g.
+`bsa run --help`) shows focused command options and defaults.
 
 Configure `verification` commands for your project (or run `bsa init --preset auto`
 to generate a preset `bsa.json`). Swift packages use `swift test`
@@ -14,12 +15,8 @@ For saved executor rotation and optional independent review, extend `bsa.json`:
 
 ```json
 {
-  "harness": {
-    "rotation": ["codex", "claude"]
-  },
-  "reviewer": {
-    "harness": "claude"
-  },
+  "executor": ["codex", "claude"],
+  "reviewer": "gemini",
   "limits": {
     "maxIterations": 6
   },
@@ -31,11 +28,15 @@ Omit `mission.name` to retain the Boy Scout mission. `bsa mission list` lists ef
 workspace, user, and bundled missions. Each executor and reviewer invocation starts
 a fresh conversation; history supplies continuity between iterations.
 
-Delivery uses `"delivery": "git"` (or `"local"`) and `--delivery`. Execution
-uses `"mode": "standard"`, `"io"`, or `"tasks"` and `--mode`.
+Workspace settings live under `workspace`: `workspace.delivery` (`"git"` or `"local"`,
+CLI `--delivery`), `workspace.mode` (`"standard"`, `"io"`, or `"tasks"`, CLI `--mode`),
+`workspace.sandbox` (`"off"` or `"workspace"`, CLI `--sandbox`), `workspace.protectedPaths`,
+and `workspace.inventorySkips`.
 
-Git settings use `git.action`, `git.branch`, `git.base`, and `git.identity` in JSON. Their CLI
-flags are `--action`, `--branch`, `--base`, and `--identity`.
+Git settings use `git.action`, `git.forge` (`auto`, `github` via `gh`, or `gitlab` via
+`glab`), `git.branch`, `git.base`, and `git.identity` in JSON. Their CLI flags are
+`--action`, `--forge`, `--branch`, `--base`, and `--identity`. Native HTTP provider
+settings live under `providers` (`ollama`, `openai`) and named custom CLIs under `tools`.
 
 SwiftAgent supplies the shared features and their documentation:
 
@@ -60,14 +61,15 @@ completed assignments move to `done/` after successful delivery. Queue moves and
 reports stay unstaged in the invocation workspace.
 
 Tasks generate per-task reports and `tasks-report.md` by default. Set
-`"tasks": {"reports": false}` to disable reporting, or place `task-report-template.md` in
+`"modes": {"tasks": {"generateReports": false}}` to disable reporting, or place `task-report-template.md` in
 the queue root to customize per-task reports. See the shared
 [task workflow](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md#tasks-mode)
 for report placeholders and reserved filenames.
 
 Default `missions`, `tasks`, `input`, and `output` directories accept any case and
 an optional leading dot; multiple matching variants are errors. Nondefault
-`tasks.path`, `io.inputPath`, and `io.outputPath` values select exact relative paths.
+`modes.tasks.tasksDir`, `modes.io.inputDir`, and `modes.io.outputDir` values select exact relative paths.
 Use `bsa mission list` to discover missions, `bsa mission NAME` to print one,
-`bsa task list|add|retry|skip` to manage the task queue, and
-`bsa harness` to inspect available executors.
+`bsa task list|add|retry|skip` to manage the task queue,
+`bsa harness` to inspect available executors, and `--format json` on inspection commands
+(`status`, `history`, `doctor`, `harness`, `mission list`, `task list`, `schedule list`).
