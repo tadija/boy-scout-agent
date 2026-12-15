@@ -46,6 +46,10 @@ grep -q -- '--action ACTION' "$fixture/full-help"
 grep -q -- '--reviewer NAME' "$fixture/full-help"
 grep -q -- '--format FORMAT' "$fixture/full-help"
 grep -q -- '--mode MODE' "$fixture/full-help"
+grep -q -- '--stream' "$fixture/full-help"
+grep -q -- '--anthropic-model NAME' "$fixture/full-help"
+"$bsa" completion zsh > "$fixture/completion-zsh"
+grep -q '^#compdef bsa$' "$fixture/completion-zsh"
 # Specialized products must never generate developer projects.
 if "$bsa" init unwanted-agent > "$fixture/scaffold" 2>&1; then exit 1; fi
 [ ! -e unwanted-agent ]

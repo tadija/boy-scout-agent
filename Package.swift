@@ -2,8 +2,8 @@
 import PackageDescription
 
 let package = Package(
-    name: "BoyScoutAgent", platforms: [.macOS(.v13)], products: [.executable(name: "bsa", targets: ["bsa"])],
-    dependencies: [.package(url: "https://github.com/tadija/swift-agent.git", .upToNextMinor(from: "0.3.3"))],
+    name: "BoyScoutAgent", platforms: [.macOS(.v15)], products: [.executable(name: "bsa", targets: ["bsa"])],
+    dependencies: [.package(url: "https://github.com/tadija/swift-agent.git", .upToNextMinor(from: "0.4.0"))],
     targets: [
         .executableTarget(
             name: "bsa", dependencies: [.product(name: "SwiftAgentKit", package: "swift-agent")],

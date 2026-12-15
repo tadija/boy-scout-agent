@@ -7,7 +7,7 @@ verifies it, and creates a local Git commit for review. It prioritizes correctne
 and reliability while preserving public behavior.
 
 Choose Codex, Claude Code, Pi, OpenCode, Gemini, Antigravity, Copilot,
-native [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama) or [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints), or any custom tools.
+native [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama), [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints), or [Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api), or any custom tools.
 
 [Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
 
@@ -37,8 +37,9 @@ git merge bsa
 
 BSA uses isolated Git worktrees, continues the `bsa` branch across runs, and
 pushes nothing by default. Pass `--branch NAME` or `--delivery local` to change
-delivery, `--verbose` to stream live harness output, `--sandbox workspace` to
-confine writes, or run `bsa <command> --help` for full options. See
+delivery, `--verbose` to print full per-iteration commit messages, `--stream` to
+stream live harness/provider output, `--sandbox workspace|strict|container` to
+confine execution, or run `bsa <command> --help` for full options. See
 [configuration](Docs/Configuration.md) for delivery and verification.
 
 ## Guide the mission

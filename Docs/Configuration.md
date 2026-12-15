@@ -30,13 +30,15 @@ a fresh conversation; history supplies continuity between iterations.
 
 Workspace settings live under `workspace`: `workspace.delivery` (`"git"` or `"local"`,
 CLI `--delivery`), `workspace.mode` (`"standard"`, `"io"`, or `"tasks"`, CLI `--mode`),
-`workspace.sandbox` (`"off"` or `"workspace"`, CLI `--sandbox`), `workspace.protectedPaths`,
-and `workspace.inventorySkips`.
+`workspace.sandbox` (`"off"`, `"workspace"`, `"strict"`, or `"container"`, CLI `--sandbox`),
+`workspace.sandboxImage`, `workspace.protectedPaths`, `workspace.inventorySkips`, and
+`workspace.secretAllowlist`.
 
 Git settings use `git.action`, `git.forge` (`auto`, `github` via `gh`, or `gitlab` via
 `glab`), `git.branch`, `git.base`, and `git.identity` in JSON. Their CLI flags are
 `--action`, `--forge`, `--branch`, `--base`, and `--identity`. Native HTTP provider
-settings live under `providers` (`ollama`, `openai`) and named custom CLIs under `tools`.
+settings live under `providers` (`ollama`, `openai`, `anthropic`), named custom CLIs
+under `tools`, and optional session bounds (including `limits.maxTokens`) under `limits`.
 
 SwiftAgent supplies the shared features and their documentation:
 
@@ -71,5 +73,7 @@ an optional leading dot; multiple matching variants are errors. Nondefault
 `modes.tasks.tasksDir`, `modes.io.inputDir`, and `modes.io.outputDir` values select exact relative paths.
 Use `bsa mission list` to discover missions, `bsa mission NAME` to print one,
 `bsa task list|add|retry|skip` to manage the task queue,
-`bsa harness` to inspect available executors, and `--format json` on inspection commands
-(`status`, `history`, `doctor`, `harness`, `mission list`, `task list`, `schedule list`).
+`bsa harness` to inspect available executors, `bsa completion <zsh|bash|fish>`
+for shell completions, `bsa schedule status|logs` to inspect recurring timers,
+and `--format json` on inspection commands
+(`status`, `history`, `doctor`, `harness`, `mission list`, `task list`, `schedule list`, `schedule status`).

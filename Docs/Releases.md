@@ -27,7 +27,7 @@ not authenticity. macOS executables are unsigned and not notarized.
 
 ## Runtime requirements
 
-- macOS: deployment target 13+, tested on macOS 26 in CI; no Swift installation needed.
+- macOS: deployment target 15+, tested on macOS 26 in CI; no Swift installation needed.
 - Linux: Ubuntu 24.04 / glibc 2.39 or compatible newer environment. Install system
   dependencies with `sudo apt-get install libcurl4t64 libstdc++6 ca-certificates`.
   Swift and Foundation are linked statically; **no shared Swift runtime is needed**.
@@ -39,13 +39,13 @@ would also remove glibc/system-library dependencies, but requires musl compatibi
 changes in the shared code. These builds use `--static-swift-stdlib` instead.
 Metadata and missions remain embedded; no checkout or resource bundles are needed.
 Agent sessions still require Git where applicable, a configured coding harness or
-Ollama/OpenAI endpoint, and project verification tools. PR delivery needs `gh` (GitHub) or `glab` (GitLab).
+Ollama/OpenAI/Anthropic endpoint, and project verification tools. PR delivery needs `gh` (GitHub) or `glab` (GitLab).
 
 ## Automation
 
 After tests pass and release authorization is given, push an unprefixed tag matching
 `Sources/bsa/agent.json` exactly. The shared SwiftAgent workflow builds all four
-native targets using the latest Swift toolchain available to the macOS setup action
+native targets using the preinstalled macOS Swift toolchain
 and the Swift 6.4 Linux container, extracts archives outside the checkout, checks
 identity/version/help, embedded missions, basic CLI operation, and dependencies.
 Full integration tests remain in the regular test workflow.
@@ -56,8 +56,8 @@ Upload failures leave an unpublished draft; existing published releases are refu
 Do not publish the release separately first. **Run workflow** tests branches or
 tags using Actions artifacts only, without publishing. Intel results require CI.
 
-`release.yml` pins SwiftAgent’s reusable workflow and tooling to SwiftAgent 0.3.3 revision
-`c73571cc594f36ade0052ff3c9f8e25c401040d3`. Update both pins together when adopting new tooling.
+`release.yml` pins SwiftAgent’s reusable workflow and tooling to SwiftAgent 0.4.0 revision
+`d5f064c4ee4e45be8fa4856406ad32841ff74aef`. Update both pins together when adopting new tooling.
 The Swift package dependency remains independently pinned by Package.resolved.
 
 ## Updates and package managers
