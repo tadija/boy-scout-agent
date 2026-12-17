@@ -11,12 +11,16 @@ to generate a preset `bsa.json`). Swift packages use `swift test`
 automatically; otherwise BSA warns and continues when verification is unset.
 Set `"verification": []` or use `--skip-checks` to skip explicitly.
 
-For saved executor rotation and optional independent review, extend `bsa.json`:
+For saved executor rotation, per-harness/reviewer flags (`harnessArgs`), and optional independent review, extend `bsa.json`:
 
 ```json
 {
   "executor": ["codex", "claude"],
-  "reviewer": "gemini",
+  "reviewer": "agy",
+  "harnessArgs": {
+    "claude": ["--model", "claude-sonnet-4-5"],
+    "reviewer": ["--effort", "high"]
+  },
   "limits": {
     "maxIterations": 6
   },
@@ -24,21 +28,28 @@ For saved executor rotation and optional independent review, extend `bsa.json`:
 }
 ```
 
-Omit `mission.name` to retain the Boy Scout mission. `bsa mission list` lists effective
-workspace, user, and bundled missions. Each executor and reviewer invocation starts
-a fresh conversation; history supplies continuity between iterations.
+When `executor` is omitted (`null`), BSA automatically rotates all installed harnesses
+from `codex`, `claude`, and `agy` (or falls back to the first available among `pi`,
+`opencode`, `copilot`, and `ollama`). Omit `mission.name` to retain the Boy Scout
+mission. `bsa mission list` lists effective workspace, user, and bundled missions. Each
+executor and reviewer invocation starts a fresh conversation; history supplies continuity
+between iterations.
 
 Workspace settings live under `workspace`: `workspace.delivery` (`"git"` or `"local"`,
 CLI `--delivery`), `workspace.mode` (`"standard"`, `"io"`, or `"tasks"`, CLI `--mode`),
 `workspace.sandbox` (`"off"`, `"workspace"`, `"strict"`, or `"container"`, CLI `--sandbox`),
-`workspace.sandboxImage`, `workspace.protectedPaths`, `workspace.inventorySkips`, and
-`workspace.secretAllowlist`.
+`workspace.sandboxImage`, `workspace.sandboxEnv`, `workspace.protectedPaths`,
+`workspace.inventorySkips`, and `workspace.secretAllowlist`.
 
 Git settings use `git.action`, `git.forge` (`auto`, `github` via `gh`, or `gitlab` via
-`glab`), `git.branch`, `git.base`, and `git.identity` in JSON. Their CLI flags are
+`glab`), `git.branch`, `git.base`, `git.identity`, and `git.includeHarness` (`true` by
+default, appending `[<harness>]` to commit subjects) in JSON. Their CLI flags are
 `--action`, `--forge`, `--branch`, `--base`, and `--identity`. Native HTTP provider
-settings live under `providers` (`ollama`, `openai`, `anthropic`), named custom CLIs
-under `tools`, and optional session bounds (including `limits.maxTokens`) under `limits`.
+settings live under `providers` (`ollama`, `openai`, `anthropic`), extra CLI/reviewer flags
+under `harnessArgs`, named custom CLIs (supporting `{prompt}`, `{prompt_file}`, or `{stdin}`)
+under `tools`, and optional session bounds (including `limits.maxTokens` and
+`limits.maxHistoryRecords`) under `limits`. Editor validation is available via the shared
+[JSON Schema](https://github.com/tadija/swift-agent/blob/main/Docs/Schemas/swag.schema.json).
 
 SwiftAgent supplies the shared features and their documentation:
 
@@ -73,7 +84,8 @@ an optional leading dot; multiple matching variants are errors. Nondefault
 `modes.tasks.tasksDir`, `modes.io.inputDir`, and `modes.io.outputDir` values select exact relative paths.
 Use `bsa mission list` to discover missions, `bsa mission NAME` to print one,
 `bsa task list|add|retry|skip` to manage the task queue,
-`bsa harness` to inspect available executors, `bsa completion <zsh|bash|fish>`
+`bsa harness` to inspect available executors, `bsa clean [--dry-run]` to inspect or remove
+abandoned worktrees and staging artifacts, `bsa completion <zsh|bash|fish>`
 for shell completions, `bsa schedule status|logs` to inspect recurring timers,
 and `--format json` on inspection commands
-(`status`, `history`, `doctor`, `harness`, `mission list`, `task list`, `schedule list`, `schedule status`).
+(`status`, `history`, `doctor`, `clean`, `harness`, `mission list`, `task list`, `schedule list`, `schedule status`).

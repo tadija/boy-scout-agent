@@ -34,6 +34,7 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(mission.markdown, AgentDefinition.boyScout.mission)
         XCTAssertNil(mission.completionCriteria)
         XCTAssertEqual(config.git.identity, "Boy Scout Agent <boy-scout-agent@localhost>")
+        XCTAssertTrue(config.git.includeHarness)
         let harness = ProductHarness { cwd in
             try write("value.txt", "after\n", at: cwd)
             return CommandResult(status: 0, output: "Correct the value fixture", timedOut: false)
@@ -47,7 +48,7 @@ final class ProductTests: XCTestCase {
         XCTAssertEqual(first.mode, .standard)
         XCTAssertEqual(
             try git(["show", "-s", "--format=%an <%ae>|%s", first.branch]),
-            "Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the value fixture")
+            "Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the value fixture [product-fixture]")
     }
 }
 

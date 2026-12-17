@@ -6,8 +6,8 @@ Boy Scout Agent (`bsa`) finds one worthwhile codebase improvement per iteration,
 verifies it, and creates a local Git commit for review. It prioritizes correctness
 and reliability while preserving public behavior.
 
-Choose Codex, Claude Code, Pi, OpenCode, Gemini, Antigravity, Copilot,
-native [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama), [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints), or [Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api), or any custom tools.
+Works with Codex, Claude Code, Pi, OpenCode, Antigravity, Copilot,
+native [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama), [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints), [Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api), or custom CLI tools. By default, BSA auto-detects and rotates all installed harnesses from `codex`, `claude`, and `agy`.
 
 [Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
 
@@ -30,6 +30,7 @@ bsa run
 bsa status
 bsa history --limit 20 --format json
 bsa doctor --check
+bsa clean --dry-run
 
 git diff HEAD...bsa
 git merge bsa
@@ -62,11 +63,11 @@ bsa run --mission documentation --count 3
 # Set run limits and choose executors or review.
 bsa run --count 5 --harness claude
 bsa run --count 10 --duration 1h
-bsa run --count 6 --harness codex,claude --reviewer gemini
+bsa run --count 6 --harness codex,claude --reviewer agy
 
-# Manage and process Markdown assignments in tasks/ or stop an active run.
+# Plan an idea into Markdown tasks, add tasks, and work through the queue.
+bsa run --mission planning --instructions "Harden input parsing with tests."
 bsa task add "Harden input parsing" --body "Reject malformed lines cleanly."
-bsa task list
 bsa run --mode tasks --count 10
 bsa stop
 ```

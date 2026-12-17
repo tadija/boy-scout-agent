@@ -25,7 +25,7 @@ grep -Eq "^Boy Scout Agent $version( \([^()]+\))?$" "$fixture/version"
 "$bsa" --help > "$fixture/help"
 grep -q 'Usage: bsa ' "$fixture/help"
 grep -q 'small, verified codebase improvements' "$fixture/help"
-grep -q 'bsa run --harness codex --reviewer gemini --format jsonl' "$fixture/help"
+grep -q 'bsa run --harness codex --reviewer agy --format jsonl' "$fixture/help"
 grep -q 'bsa mission' "$fixture/help"
 grep -q 'Command options: bsa <command> --help (e.g. bsa run --help)' "$fixture/help"
 # Top-level aliases use BSA's overview, while command help retains shared options.
@@ -56,6 +56,7 @@ if "$bsa" init unwanted-agent > "$fixture/scaffold" 2>&1; then exit 1; fi
 "$bsa" init > "$fixture/init"
 [ -f bsa.json ]
 grep -q '"identity" : "Boy Scout Agent <boy-scout-agent@localhost>"' bsa.json
+grep -q '"includeHarness" : true' bsa.json
 grep -q '"branch" : null' bsa.json
 grep -q '"delivery" : "git"' bsa.json
 grep -q '"action" : "commit"' bsa.json
@@ -77,9 +78,12 @@ grep -q BSA_GLOBAL_GUIDANCE "$fixture/preview"
 grep -q 'committed on bsa' "$fixture/run"
 grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"
 grep -q 'Leave the codebase a little better' "$BSA_TEST_PROMPT"
-[ "$(git show -s --format='%an <%ae>|%s' bsa)" = 'Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the product fixture' ]
+[ "$(git show -s --format='%an <%ae>|%s' bsa)" = 'Boy Scout Agent <boy-scout-agent@localhost>|bsa: Correct the product fixture [product-harness]' ]
 [ -d "$XDG_DATA_HOME/bsa/repositories" ]
 [ "$(git rev-parse --abbrev-ref HEAD)" = main ]
+
+"$bsa" clean --dry-run > "$fixture/clean"
+grep -q 'Workspace state is clean' "$fixture/clean"
 
 "$bsa" status > "$fixture/status"
 grep -q 'Delivery: git. Mode: standard. Git action: commit' "$fixture/status"

@@ -37,7 +37,7 @@ enum BSA {
     static let configuration = CLIHelp(
         summary: "small, verified codebase improvements.",
         examples: [
-            "bsa run", "bsa run --count 5 --harness codex,claude", "bsa run --harness codex --reviewer gemini --format jsonl",
+            "bsa run", "bsa run --count 5 --harness codex,claude", "bsa run --harness codex --reviewer agy --format jsonl",
             "bsa run --instructions \"Focus on error handling; preserve public APIs.\"", "bsa run --delivery local",
             "bsa run --action pr --branch improvements/docs",
         ], documentationURL: "https://github.com/tadija/boy-scout-agent/blob/main/Docs/Configuration.md",

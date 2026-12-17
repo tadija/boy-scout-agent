@@ -33,7 +33,7 @@ overrides configuration.
 | --- | --- |
 | Name / executable | Boy Scout Agent / `bsa` |
 | Commit identity | `Boy Scout Agent <boy-scout-agent@localhost>` |
-| Commit subject / branch | `bsa: <summary>` / `bsa` or explicit `git.branch` |
+| Commit subject / branch | `bsa: <summary> [<harness>]` (configurable via `git.includeHarness`) / `bsa` or explicit `git.branch` |
 | Repository / global config | `bsa.json` / `$XDG_CONFIG_HOME/bsa/config.json` |
 | History and schedules | `$XDG_DATA_HOME/bsa` |
 | Git lock / stop marker | `bsa.lock` / `bsa.stop` |

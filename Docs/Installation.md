@@ -22,7 +22,7 @@ for downloads, checksum verification, runtime requirements, and package-manager 
 ## Build from source
 
 Requires Swift 6.1+, Git, and macOS 15+ or Linux. Install and authenticate Codex,
-Claude Code, Pi, OpenCode, Gemini, Antigravity, or Copilot; alternatively configure
+Claude Code, Pi, OpenCode, Antigravity, or Copilot; alternatively configure
 [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama),
 [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints),
 or [Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api).
