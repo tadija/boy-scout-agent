@@ -39,7 +39,7 @@ would also remove glibc/system-library dependencies, but requires musl compatibi
 changes in the shared code. These builds use `--static-swift-stdlib` instead.
 Metadata and missions remain embedded; no checkout or resource bundles are needed.
 Agent sessions still require Git where applicable, a configured coding harness or
-Ollama/OpenAI/Anthropic endpoint, and project verification tools. PR delivery needs `gh` (GitHub) or `glab` (GitLab).
+Ollama/OpenAI/Anthropic/Gemini endpoint, and project verification tools. PR delivery needs `gh` (GitHub) or `glab` (GitLab).
 
 ## Automation
 
@@ -56,8 +56,8 @@ Upload failures leave an unpublished draft; existing published releases are refu
 Do not publish the release separately first. **Run workflow** tests branches or
 tags using Actions artifacts only, without publishing. Intel results require CI.
 
-`release.yml` pins SwiftAgent’s reusable workflow and tooling to SwiftAgent 0.4.1 revision
-`6266d554471852625df587fc0ef9c3964f9588c4`. Update both pins together when adopting new tooling.
+`release.yml` pins SwiftAgent’s reusable workflow and tooling to SwiftAgent 0.4.2 revision
+`8fdabde154377a059d3573ba5de4fa39ac34ce88`. Update both pins together when adopting new tooling.
 The Swift package dependency remains independently pinned by Package.resolved.
 
 ## Updates and package managers

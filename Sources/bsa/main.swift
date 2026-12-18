@@ -39,7 +39,7 @@ enum BSA {
         examples: [
             "bsa run", "bsa run --count 5 --harness codex,claude", "bsa run --harness codex --reviewer agy --format jsonl",
             "bsa run --instructions \"Focus on error handling; preserve public APIs.\"", "bsa run --delivery local",
-            "bsa run --action pr --branch improvements/docs",
+            "bsa run --action pr --branch improvements/docs", "bsa run --flow audit --branch feature/next --base main",
         ], documentationURL: "https://github.com/tadija/boy-scout-agent/blob/main/Docs/Configuration.md",
         overview: "Find a small improvement, verify it, and create a local commit on the bsa branch.")
 

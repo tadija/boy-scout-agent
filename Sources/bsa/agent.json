@@ -1,6 +1,6 @@
 {
   "name": "Boy Scout Agent",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "executableName": "bsa",
   "delivery": "git",
   "gitAction": "commit",

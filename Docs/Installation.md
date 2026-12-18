@@ -11,7 +11,7 @@ brew install bsa
 
 If Homebrew requires trust, run `brew trust --formula tadija/tap/bsa` and retry.
 No Swift compiler is needed. Install and authenticate a supported agent CLI, or
-configure Ollama, OpenAI, or Anthropic. Update with `brew update && brew upgrade bsa`.
+configure Ollama, OpenAI, Anthropic, or Gemini. Update with `brew update && brew upgrade bsa`.
 
 ## Download a binary
 
@@ -25,7 +25,8 @@ Requires Swift 6.1+, Git, and macOS 15+ or Linux. Install and authenticate Codex
 Claude Code, Pi, OpenCode, Antigravity, or Copilot; alternatively configure
 [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama),
 [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints),
-or [Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api).
+[Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api),
+or [Gemini](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#gemini-api).
 
 ```sh
 git clone https://github.com/tadija/boy-scout-agent.git

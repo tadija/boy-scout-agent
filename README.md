@@ -1,21 +1,27 @@
 # Boy Scout Agent
 
-> Leave your codebase a little better than you found it.
+> Always leave the campground cleaner than you found it.
 
 Boy Scout Agent (`bsa`) finds one worthwhile codebase improvement per iteration,
 verifies it, and creates a local Git commit for review. It prioritizes correctness
 and reliability while preserving public behavior.
 
-Works with Codex, Claude Code, Pi, OpenCode, Antigravity, Copilot,
-native [Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama), [OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints), [Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api), or custom CLI tools. By default, BSA auto-detects and rotates all installed harnesses from `codex`, `claude`, and `agy`.
+Works with Codex, Claude Code, Pi, OpenCode, Antigravity, Copilot, native
+[Ollama](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#ollama),
+[OpenAI](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#openai-compatible-endpoints),
+[Anthropic](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#anthropic-messages-api),
+[Gemini](https://github.com/tadija/swift-agent/blob/main/Docs/Configuration.md#gemini-api),
+or custom CLI tools. Out of the box, BSA auto-detects and rotates installed harnesses
+from `codex`, `claude`, and `agy`.
 
-[Install Boy Scout Agent](Docs/Installation.md) with Homebrew, a binary download, or a source build.
+[Install Boy Scout Agent](Docs/Installation.md) via Homebrew, precompiled release
+binaries, or source.
 
-## Run and review
+## First pass
 
-In a trusted Git repository with at least one commit, configure verification first.
-Swift packages use `swift test` automatically. For other projects, add your checks
-to `bsa.json`, for example:
+In a trusted Git repository with at least one commit, make sure BSA knows how to
+verify your project. Swift packages use `swift test` automatically; for other stacks,
+scaffold `bsa.json` with `bsa init --preset auto` or write a minimal config:
 
 ```json
 {
@@ -23,66 +29,76 @@ to `bsa.json`, for example:
 }
 ```
 
-Then run one iteration and review the result:
+Run a single pass, check what it found, and bring accepted changes home:
 
 ```sh
 bsa run
 bsa status
+bsa logs --tail 50
 bsa history --limit 20 --format json
-bsa doctor --check
-bsa clean --dry-run
 
+# Review the bsa branch and merge, or squash a multi-pass trail into one commit.
 git diff HEAD...bsa
 git merge bsa
+bsa squash --branch bsa --into main
 ```
 
-BSA uses isolated Git worktrees, continues the `bsa` branch across runs, and
-pushes nothing by default. Pass `--branch NAME` or `--delivery local` to change
-delivery, `--verbose` to print full per-iteration commit messages, `--stream` to
-stream live harness/provider output, `--sandbox workspace|strict|container` to
-confine execution, or run `bsa <command> --help` for full options. See
-[configuration](Docs/Configuration.md) for delivery and verification.
+BSA leaves your working tree untouched, continues the `bsa` branch across sessions,
+and never pushes unless you explicitly opt in (`--action push` or `--action pr`).
+Pass `--stream` for live output, `--verbose` for full commit bodies,
+`--sandbox workspace|strict|container` to confine execution, or `bsa <command> --help`
+for every option.
 
-## Guide the mission
+## The Boy Scout rule in practice
 
-The [built-in mission](Sources/bsa/prompt.md) looks for focused improvements;
-no prompt file is needed. Add guidance, choose another mission, or process queued
-assignments:
+BSA isn't a blank prompt runner — it carries its own embedded [mission](Sources/bsa/prompt.md)
+tuned for calm, compounding repository health:
+
+- **Scout before touching** — explores neglected corners and reads recent `bsa` history to avoid repeating itself, weighing at most five candidates per pass.
+- **Prioritize what matters** — picks **correctness → reliability → warnings → maintainability → consistency → documentation → polish**, in that order.
+- **Leave no mess behind** — preserves public APIs and behavior, runs baseline and clean-tree verification in separate worktrees, and prefers a clean no-op over speculative churn.
+
+## On the trail
+
+Steer a pass toward a specific area, send BSA on an overnight patrol, pair it with an
+independent reviewer, or run a full multi-stage audit:
 
 ```sh
-# Guide or replace the mission.
-bsa run --instructions "Focus on error handling; preserve public APIs."
-bsa run --prompt mission.md
+# Steer BSA's focus without replacing its Boy Scout philosophy.
+bsa run --instructions "Focus on error handling and edge-case tests; preserve public APIs."
 bsa config --prompt
 
-# Explore and select reusable missions.
-bsa mission list
-bsa mission documentation
-bsa run --mission documentation --count 3
+# Overnight patrol with harness rotation, independent review, and sandboxing.
+bsa run --count 10 --duration 2h --harness codex,claude --reviewer agy --sandbox workspace
+bsa schedule add --at 02:00 --days weekdays --duration 2h --count 5 --sandbox workspace
+bsa schedule install <schedule-id>
 
-# Set run limits and choose executors or review.
-bsa run --count 5 --harness claude
-bsa run --count 10 --duration 1h
-bsa run --count 6 --harness codex,claude --reviewer agy
+# Run a full 4-stage audit flow (assess -> implement -> refine -> finalize -> squash).
+bsa flow list
+bsa run --flow audit --branch feature/next --base main
 
-# Plan an idea into Markdown tasks, add tasks, and work through the queue.
-bsa run --mission planning --instructions "Harden input parsing with tests."
-bsa task add "Harden input parsing" --body "Reject malformed lines cleanly."
+# Work through an explicit task queue with Boy Scout standards applied.
+bsa task list
+bsa task add "Harden CSV parser" --body "Reject malformed lines cleanly with unit tests."
 bsa run --mode tasks --count 10
+
+# Camp check and cleanup.
+bsa doctor --check
+bsa clean --dry-run
 bsa stop
 ```
 
-The Boy Scout mission runs until its configured limits; finite missions can stop
-after verified completion. See [configuration](Docs/Configuration.md) for mission
-overrides, executor rotation, and review, and
-[workflows](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md)
-for task queues, reports, and IO mode.
+Save workspace defaults in `bsa.json`, reusable missions in `missions/NAME.md`, and
+custom multi-stage flows in `flows/NAME.json`. See [configuration](Docs/Configuration.md)
+for delivery, sandboxing, and provider settings, and
+[workflows](https://github.com/tadija/swift-agent/blob/main/Docs/Workflows.md) for
+multi-stage flows, independent review, JSONL events, IO mode, and task queues.
 
-## Development
+## Under the hood
 
-[SwiftAgent](https://github.com/tadija/swift-agent) supplies the engine and shared
-tooling. See the [development guide](Docs/Development.md) for builds and tests,
-and the [specification](Docs/Specs.md) for product behavior and ownership.
+BSA is a standalone single-binary product built on [SwiftAgent](https://github.com/tadija/swift-agent).
+See [development](Docs/Development.md) for local builds and tests, and the
+[product specification](Docs/Specs.md) for defaults, namespaces, and ownership boundaries.
 
 ---
 
