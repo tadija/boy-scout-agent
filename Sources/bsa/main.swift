@@ -13,7 +13,7 @@ extension AgentDefinition {
         gitBranch: EmbeddedProduct.metadata.gitBranch,
         gitAction: EmbeddedProduct.metadata.gitAction.flatMap(GitAction.init(rawValue:)) ?? .commit,
         mode: EmbeddedProduct.metadata.mode.flatMap(ExecutionMode.init(rawValue:)) ?? .standard,
-        templates: try! TemplateCatalog(overrides: EmbeddedTemplates.overrides))
+        tasks: EmbeddedProduct.metadata.tasks ?? false, templates: try! TemplateCatalog(overrides: EmbeddedTemplates.overrides))
 }
 
 let product = EmbeddedProduct.metadata

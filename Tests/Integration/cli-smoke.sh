@@ -46,14 +46,24 @@ grep -q -- '--action ACTION' "$fixture/full-help"
 grep -q -- '--reviewer NAME' "$fixture/full-help"
 grep -q -- '--format FORMAT' "$fixture/full-help"
 grep -q -- '--mode MODE' "$fixture/full-help"
+grep -q -- '--tasks' "$fixture/full-help"
+grep -q -- '--completion TEXT' "$fixture/full-help"
 grep -q -- '--stream' "$fixture/full-help"
 grep -q -- '--anthropic-model NAME' "$fixture/full-help"
 grep -q -- '--gemini-model NAME' "$fixture/full-help"
 grep -q -- '--flow NAME|PATH' "$fixture/full-help"
+grep -q -- '--stage NAME' "$fixture/full-help"
+grep -q -- '--resume' "$fixture/full-help"
+grep -q -- '--trust-workspace' "$fixture/full-help"
+grep -q -- '--no-workspace-config' "$fixture/full-help"
 "$bsa" flow list > "$fixture/flows"
 grep -q audit "$fixture/flows"
 "$bsa" squash --help > "$fixture/squash-help"
 grep -q 'Usage: bsa squash' "$fixture/squash-help"
+grep -q -- '--identity VALUE' "$fixture/squash-help"
+grep -q -- '--harness NAME' "$fixture/squash-help"
+if grep -q -- '--ai' "$fixture/squash-help"; then exit 1; fi
+if grep -q -- '--no-ai' "$fixture/squash-help"; then exit 1; fi
 "$bsa" completion zsh > "$fixture/completion-zsh"
 grep -q '^#compdef bsa$' "$fixture/completion-zsh"
 # Specialized products must never generate developer projects.
@@ -102,7 +112,7 @@ printf '%s\n' '{"git":{"identity":"Boy Scout Agent <boy-scout-agent@localhost>",
 "$bsa" config > "$fixture/configured"
 grep -q '"branch" : "configured-improvements"' "$fixture/configured"
 printf 'BSA_RUNTIME_MISSION\n' > "$fixture/override.md"
-"$bsa" run --prompt "$fixture/override.md" --action commit --branch custom-improvements > "$fixture/override-run"
+"$bsa" run --mission "$fixture/override.md" --action commit --branch custom-improvements > "$fixture/override-run"
 grep -q BSA_RUNTIME_MISSION "$BSA_TEST_PROMPT"
 grep -q 'Commit: custom-improvements (' "$fixture/override-run"
 if grep -q '^# Boy Scout Agent' "$BSA_TEST_PROMPT"; then exit 1; fi
@@ -117,5 +127,10 @@ grep -q 'Warning: No verification configured' "$fixture/doctor-stderr"
 printf '%s\n' '{"executor":"product-harness","tools":{"product-harness":["product-harness","{prompt}"]},"verification":[]}' > bsa.json
 "$bsa" doctor > "$fixture/doctor-skipped" 2> "$fixture/doctor-skipped-stderr"
 if grep -q 'No verification configured' "$fixture/doctor-skipped-stderr"; then exit 1; fi
+
+# Deterministic squash with --identity git and -C workspace targeting.
+"$bsa" -C "$fixture/project" squash --branch custom-improvements --into main --identity git > "$fixture/squash-run"
+grep -q 'Squashed custom-improvements into main' "$fixture/squash-run"
+[ "$(git show -s --format='%an <%ae>|%cn <%ce>' main)" = 'BSA Test <bsa@example.invalid>|BSA Test <bsa@example.invalid>' ]
 
 printf 'BSA product CLI smoke test passed\n'

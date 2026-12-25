@@ -40,7 +40,7 @@ bsa history --limit 20 --format json
 # Review the bsa branch and merge, or squash a multi-pass trail into one commit.
 git diff HEAD...bsa
 git merge bsa
-bsa squash --branch bsa --into main
+bsa squash --branch bsa --into main --identity git --harness claude
 ```
 
 BSA leaves your working tree untouched, continues the `bsa` branch across sessions,
@@ -80,7 +80,7 @@ bsa run --flow audit --branch feature/next --base main
 # Work through an explicit task queue with Boy Scout standards applied.
 bsa task list
 bsa task add "Harden CSV parser" --body "Reject malformed lines cleanly with unit tests."
-bsa run --mode tasks --count 10
+bsa run --tasks --count 10
 
 # Camp check and cleanup.
 bsa doctor --check

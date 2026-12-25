@@ -32,7 +32,8 @@ final class ProductTests: XCTestCase {
         let mission = try config.resolvedMission(workspace: repo, agent: .boyScout)
         XCTAssertEqual(mission.origin, "embedded")
         XCTAssertEqual(mission.markdown, AgentDefinition.boyScout.mission)
-        XCTAssertNil(mission.completionCriteria)
+        XCTAssertNil(mission.completion)
+        XCTAssertFalse(config.tasks.enabled)
         XCTAssertEqual(config.git.identity, "Boy Scout Agent <boy-scout-agent@localhost>")
         XCTAssertTrue(config.git.includeHarness)
         let harness = ProductHarness { cwd in

@@ -16,8 +16,9 @@ guidance, and runtime history. BSA does not repeat those instructions in its mis
 Runtime prompt overrides replace the mission through the shared CLI/configuration.
 The embedded mission is continuous and has no completion criteria by default.
 The default Markdown is embedded byte-for-byte into the executable. Discovery does
-not select a replacement automatically. In opt-in tasks mode, this mission guides
-the explicit assignment instead of selecting an unrelated improvement.
+not select a replacement automatically. When opt-in task queue execution (`--tasks` /
+`tasks.enabled`) is enabled, this mission guides the explicit assignment instead of
+selecting an unrelated improvement.
 
 ## Identity and configuration
 
@@ -68,4 +69,4 @@ The shared runtime `init` creates configuration; developer project scaffolding
 is not enabled. Automatic upstream build stamps replace downstream CI metadata
 mutation. Product assembly, configuration, and representative installed workflows
 are tested here; scheduler, updater, and execution edge-case regressions belong
-upstream. See [development](../README.md#development) for coverage ownership.
+upstream. See [development](Development.md) for coverage ownership.

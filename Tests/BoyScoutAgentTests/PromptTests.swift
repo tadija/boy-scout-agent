@@ -42,11 +42,13 @@ final class AgentDefinitionTests: XCTestCase {
         XCTAssertEqual(agent.gitBranch, "bsa")
         XCTAssertEqual(agent.gitAction, .commit)
         XCTAssertEqual(agent.mode, .standard)
-        XCTAssertNil(agent.completionCriteria)
+        XCTAssertFalse(agent.tasks)
+        XCTAssertNil(agent.completion)
         let config = Configuration(agent: agent)
         XCTAssertEqual(config.workspace.delivery, .git)
         XCTAssertEqual(config.git.action, .commit)
         XCTAssertEqual(config.workspace.mode, .standard)
+        XCTAssertFalse(config.tasks.enabled)
         XCTAssertEqual(config.git.identity, agent.gitIdentity)
     }
 

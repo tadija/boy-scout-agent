@@ -26,7 +26,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: swift --version
       - name: Format lint
         run: swift format lint --strict --recursive Package.swift Sources Tests
@@ -34,7 +34,7 @@ jobs:
         run: swift test --parallel --num-workers 4 --xunit-output "$RUNNER_TEMP/bsa-tests.xml"
       - name: Save test timings
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: test-results-${{ matrix.os }}
           path: ${{ runner.temp }}/bsa-tests.xml

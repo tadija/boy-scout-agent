@@ -17,7 +17,7 @@ jobs:
     needs: validate
     permissions:
       contents: write
-    uses: tadija/swift-agent/.github/workflows/binary-release.yml@8fdabde154377a059d3573ba5de4fa39ac34ce88
+    uses: tadija/swift-agent/.github/workflows/binary-release.yml@5b3ae8059a63a75309bbcf7408d858c1aa2fbd56
     with:
       product: bsa
-      tooling-ref: 8fdabde154377a059d3573ba5de4fa39ac34ce88
+      tooling-ref: 5b3ae8059a63a75309bbcf7408d858c1aa2fbd56
